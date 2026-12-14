@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KlankOS</title>
+<meta name="description" content="KlankOS: live C++-klank op de Raspberry Pi 400, de pc, een USB-stick en Android. Probeer de taal in de browser en speel 2608 voorbeelden.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230000aa'/%3E%3Cpath d='M1 8h3l2-5 3 10 2-5h4' stroke='%23ffff55' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:#0000aa;--cy:#55ffff;--ye:#ffff55;--gr:#55ff55;--ma:#ff55ff;--re:#ff5555;--gy:#aaaaaa;--bg:light-dark(#ffffff,#05051c);--ink:light-dark(#0b0b1e,#e9e9f2);--soft:light-dark(#4a4a63,#a9a9c2);--line:light-dark(#d6d6e6,#24244a);--head:light-dark(#0000aa,#55ffff);--zone:light-dark(#eef0ff,#0c0c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:VT323,ui-monospace,monospace;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(36px,5vw,52px);color:var(--head)}
+h3{font-size:28px}
+a{color:inherit}
+code,pre,kbd{font-family:VT323,ui-monospace,monospace;font-size:1.15em}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+kbd{display:inline-block;background:var(--blue);color:#fff;padding:0 .45em;border-radius:3px;line-height:1.3;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;display:flex;align-items:center;gap:18px;padding:0 max(5vw,16px);min-height:52px}
+nav b{font:400 30px/1 VT323,monospace;color:var(--ye);flex:none}
+nav .scroll{display:flex;gap:4px;white-space:nowrap}
+nav .scroll a{flex:none;text-decoration:none;padding:12px 10px;font-size:15px;color:#fff}
+nav .scroll a:hover{color:var(--ye)}
+</style>
+<nav aria-label="Hoofdmenu">
+  <b>KlankOS</b>
+  <div class="scroll">
+    <a href="#probeer">Probeer</a><a href="#bibliotheek">Bibliotheek</a><a href="#kan">Wat het kan</a><a href="#platforms">Platforms</a><a href="#android">Android</a><a href="#taal">De taal</a><a href="#bouwen">Bouwen</a>
+  </div>
+</nav>
+
+<style>
+#probeer{background:var(--blue);color:#fff;padding-top:clamp(24px,4vw,48px)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,3vw,44px);align-items:start}
+.hero h1{font-size:clamp(60px,8.5vw,120px);color:#fff;margin:0}
+.hero kbd,#android kbd{background:#000;color:var(--ye)}
+.hero h1 span{color:var(--ye)}
+.hero .lead{font-size:19px;max-width:30em;margin:.6em 0 1em}
+.hero ul{list-style:none;padding:0;margin:0 0 1.2em;display:grid;gap:6px}
+.hero li{display:flex;gap:10px;align-items:baseline}
+.hero li::before{content:"";flex:none;width:10px;height:10px;background:var(--cy);transform:translateY(1px)}
+.hero .keys{font-size:15px;color:#d8d8ff}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.picks button{background:transparent;color:#fff;border:2px solid #5555ff;border-radius:4px;padding:8px 12px;min-height:44px;font-size:15px}
+.picks button:hover,.picks button[aria-pressed=true]{border-color:var(--ye);color:var(--ye)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lead{font-size:17px}}
+
+/* the KlankOS screen */
+.scr{background:#000;color:#fff;border:3px solid #5555ff;border-radius:6px;box-shadow:0 18px 0 -6px #000055,0 0 0 1px #000;font:20px/1.2 VT323,ui-monospace,monospace;display:flex;flex-direction:column}
+.bar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;background:#00aaaa;color:#000;padding:2px 10px}
+.bar b{font-weight:400;background:#000;color:var(--cy);padding:0 6px}
+.bar span{white-space:nowrap}
+.ed{position:relative;height:clamp(260px,38vh,420px);overflow:hidden}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:10px 12px;font:inherit;font-size:20px;line-height:1.2;white-space:pre;overflow:auto;tab-size:2;border:0;letter-spacing:0}
+.ed pre{color:#fff;pointer-events:none}
+.ed textarea{background:transparent;color:transparent;caret-color:var(--ye);resize:none;outline:none}
+.ed textarea::selection{background:#0000aa;color:transparent}
+.k{color:var(--cy)}.f{color:var(--gr)}.v{color:var(--ma)}.nm{color:var(--ye)}.c{color:var(--gy)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 150px;gap:10px;padding:10px;border-top:2px solid #0000aa;align-items:stretch}
+.play{display:flex;flex-direction:column;gap:8px}
+.play button{min-width:96px;min-height:44px;border:0;border-radius:3px;font:22px/1 VT323,monospace;padding:6px 12px}
+#speel{background:var(--gr);color:#000}#stil{background:#333;color:#fff}
+#scope{width:100%;height:100%;min-height:96px;background:#000;border:1px solid #222;display:block}
+.pad{position:relative;background:#00002a;border:1px solid #5555ff;touch-action:none;min-height:96px;cursor:crosshair;user-select:none}
+.pad i{position:absolute;width:14px;height:14px;margin:-7px;border:2px solid var(--ye);border-radius:50%;pointer-events:none}
+.pad em{position:absolute;left:6px;bottom:2px;font-style:normal;color:#8888ff;font-size:17px;pointer-events:none}
+.knobs{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 10px 10px;align-items:center;color:var(--gy);font-size:18px}
+.knob{display:flex;align-items:center;gap:2px}
+.knob button,.knop{background:#111;color:#fff;border:1px solid #444;border-radius:3px;min-width:34px;min-height:34px;font:20px/1 VT323,monospace}
+.knob output{min-width:2.4em;text-align:center;color:var(--ye)}
+.knop[aria-pressed=true]{background:var(--ye);color:#000}
+.knobs label{display:flex;align-items:center;gap:6px}
+.knobs input[type=range]{width:110px;accent-color:#ffff55}
+#msg{padding:4px 10px;background:#000;border-top:1px solid #222;color:var(--gy);min-height:2.4em;font-size:18px}
+#msg.err{color:var(--re)}
+.note{font-size:14px;color:#c8c8ff;margin-top:10px}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .play{grid-column:1/-1;flex-direction:row}.play button{flex:1}.ed pre,.ed textarea{font-size:18px}}
+</style>
+<header class="band" id="probeer">
+ <div class="wrap hero">
+  <div>
+   <h1>Klank<span>OS</span></h1>
+   <p class="lead">Typ C++, druk op <kbd>F5</kbd> en het klinkt. Elke regel wordt 48 000 keer per seconde uitgevoerd: zo reken je zelf elk sample uit. Wijzigingen gaan live in, zonder een tel te missen.</p>
+   <ul>
+    <li>Op de Raspberry Pi 400 zonder Linux: aanzetten en je zit in de editor</li>
+    <li>Als programma op Linux, Windows en macOS, 32 en 64 bit</li>
+    <li>Van een USB-stick op elke oude pc of laptop</li>
+    <li>Als app voor Android-telefoons en -tablets</li>
+   </ul>
+   <p class="keys">Hier in de browser: <kbd>F5</kbd> of <kbd>Ctrl+Enter</kbd> speelt, <kbd>Esc</kbd> is stil, <kbd>Ctrl+↑</kbd>/<kbd>↓</kbd> verandert het getal onder de cursor en het klinkt meteen.</p>
+   <div class="picks" id="picks" aria-label="Probeer een voorbeeld"></div>
+  </div>
+  <div>
+   <div class="scr" id="scr">
+    <div class="bar"><b>KlankOS</b><span id="naam">welkom.kc</span><span>F5 speel</span><span>Esc stil</span><span>F4 volgende</span></div>
+    <div class="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="KlankOS-code"></textarea></div>
+    <div class="ctl">
+     <div class="play"><button id="speel" type="button">▶ Speel</button><button id="stil" type="button">■ Stil</button></div>
+     <canvas id="scope" aria-label="Oscilloscoop"></canvas>
+     <div class="pad" id="pad" aria-label="Muisvlak: mouseX en mouseY"><i id="dot" style="left:50%;top:50%"></i><em>muis</em></div>
+    </div>
+    <div class="knobs" id="knobs"></div>
+    <div id="msg">Druk op Speel. Beweeg in het muisvlak voor mouseX en mouseY.</div>
+   </div>
+   <p class="note">De browser speelt de KlankOS-taal na: dezelfde oscillatoren, filters, drums en galm. Camera, wifi, gitaar en sensoren zijn er alleen op het apparaat zelf; hier staan ze op 0.</p>
+  </div>
+ </div>
+</header>
+
+<style>
+#bibliotheek .top{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+.big{font:400 clamp(72px,11vw,140px)/.9 VT323,monospace;background:var(--ye);color:#000;padding:0 .12em;display:inline-block}
+.maps{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.maps button{background:var(--zone);color:var(--ink);border:2px solid transparent;border-radius:4px;padding:8px 12px;min-height:44px;text-align:left}
+.maps button small{display:block;color:var(--soft);font-size:13px}
+.maps button[aria-pressed=true]{border-color:var(--head);background:var(--bg)}
+.lib{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:24px}
+.lib input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+#lijst{list-style:none;margin:10px 0 0;padding:0;max-height:520px;overflow:auto;border-top:1px solid var(--line)}
+#lijst button{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;color:var(--ink);min-height:44px}
+#lijst button:hover{background:var(--zone)}
+#lijst button.on{background:var(--blue);color:#fff}
+#lijst button.on span{color:#fff}
+#lijst span{font-family:VT323,monospace;font-size:20px;color:var(--soft)}
+#info{background:var(--zone);padding:16px;border-radius:4px;max-height:600px;overflow:auto;font-size:18px;line-height:1.2;white-space:pre-wrap;margin:0}
+#laad{font-size:14px;color:var(--soft);min-height:1.5em}
+@media(max-width:760px){.lib{grid-template-columns:minmax(0,1fr)}#info{max-height:300px}}
+</style>
+<section class="band" id="bibliotheek">
+ <div class="wrap">
+  <div class="top">
+   <div><h2>De bibliotheek</h2><p style="max-width:36em;margin:0">Alle voorbeelden die op de SD-kaart, de stick en in de app staan. Kies een map, tik op een stuk: het komt in de editor hierboven en speelt.</p></div>
+   <div><span class="big">2608</span><div style="color:var(--soft);font-size:15px">programma's in 11 mappen</div></div>
+  </div>
+  <div class="maps" id="maps" aria-label="Mappen"></div>
+  <div class="lib">
+   <div><label for="zoek" style="font-size:15px;color:var(--soft)">Zoek op nummer of woord</label><input id="zoek" type="search" placeholder="bijv. acid, 037, samba" autocomplete="off"><div id="laad" aria-live="polite"></div><ul id="lijst"></ul></div>
+   <pre id="info" aria-label="Inhoud van de map"></pre>
+  </div>
+ </div>
+</section>
+
+<style>
+#kan{background:var(--zone)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 40px;margin-top:18px}
+.feat div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;padding:14px 0;border-top:2px solid var(--line)}
+.feat h3{font-size:26px;margin:0 0 4px;color:var(--ink)}
+.feat p{margin:0;color:var(--soft)}
+.feat kbd{align-self:start;justify-self:start;font-size:19px}
+</style>
+<section class="band" id="kan">
+ <div class="wrap">
+  <h2>Een instrument, geen app</h2>
+  <p style="max-width:44em">De editor is het instrument. Daaromheen zit alles wat een live-coder nodig heeft, zonder internet, zonder installatie en zonder wachten.</p>
+  <div class="feat">
+   <div><kbd>Ctrl+P</kbd><section><h3>Chatbot</h3><p>Zinnen als "donkere acid techno met veel echo" worden een KlankOS-programma, met uitleg in het commentaar. Werkt zonder internet.</p></section></div>
+   <div><kbd>Ctrl+E</kbd><section><h3>Sonic Pi-omzetter</h3><p>Plak Sonic Pi-code (Ruby) of open een .rb met F3: het wordt een KlankOS-programma. 40 Sonic Pi-voorbeelden staan klaar.</p></section></div>
+   <div><kbd>Reeks</kbd><section><h3>Reeksgenerator</h3><p>Maakt van je code 1 tot 999 versies, van orde tot chaos: tempo's in muzikale verhoudingen, gedraaide sequenties, een versnipperaar met twaalf effecten.</p></section></div>
+   <div><kbd>Tonnetz</kbd><section><h3>Tonnetz</h3><p>Het rooster van Euler: een wandeling met P, L en R door de drieklanken klinkt bij je eigen geluid, ook gespiegeld twee kanten op.</p></section></div>
+   <div><kbd>Ctrl+B</kbd><section><h3>64 drumalgoritmes</h3><p>Amen, four-on-the-floor, samba, taiko, euclidisch, chaos map en de "controversiële". <code>drum(nr, stap, stem)</code> of live wisselen met <kbd>Alt+R</kbd>.</p></section></div>
+   <div><kbd>F10</kbd><section><h3>Achtergronden</h3><p>Game of life gezaaid door het geluid, een spectrum, een tunnel met vijf dimensies, een 3D-wereld van je code, de wifi-matrix.</p></section></div>
+   <div><kbd>Camera</kbd><section><h3>Camera en stereo</h3><p>Een eigen USB-camera-driver: helderheid, beweging en de plek ervan, en diepte uit een stereocamera met twee lenzen.</p></section></div>
+   <div><kbd>Wifi</kbd><section><h3>Wifi-ruimte</h3><p>De netwerken om je heen worden een ruimte. Loopt er iemand door de kamer, dan hoor je het met <code>wifimove()</code>.</p></section></div>
+   <div><kbd>Gitaar</kbd><section><h3>Guitar Hero-gitaar</h3><p>Een Wii-gitaar via een Raspberry Pi Pico als USB-MIDI: frets, aanslag, whammy en stick. 255 programma's.</p></section></div>
+   <div><kbd>GPIO</kbd><section><h3>Draaiknoppen</h3><p>Vier draaiknoppen met drukknop op de Pi: <code>enc1</code> tot <code>enc4</code>, <code>knop1</code> tot <code>knop4</code>. Hierboven zitten ze nagebootst onder de editor.</p></section></div>
+   <div><kbd>F12</kbd><section><h3>FM-zender</h3><p>De Pi zendt het geluid ook uit op een gewone FM-radio.</p></section></div>
+   <div><kbd>Hockey</kbd><section><h3>Pingponghockey</h3><p>Op de telefoon: luchthockey tegen een robot boven je code. De puck is het geluid van je programma.</p></section></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.plat{width:100%;border-collapse:collapse;margin-top:16px}
+.plat th{text-align:left;font-weight:600;font-size:14px;color:var(--soft);padding:8px 12px 8px 0;border-bottom:2px solid var(--head)}
+.plat td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.plat td:first-child{font:400 26px/1.05 VT323,monospace;color:var(--head);width:22%}
+.plat code{background:var(--zone);padding:1px 5px;border-radius:3px;white-space:nowrap}
+</style>
+<section class="band" id="platforms">
+ <div class="wrap">
+  <h2>Eén taal, vijf manieren om te starten</h2>
+  <p style="max-width:44em">Een programma dat je op de computer maakt, speelt precies zo op de Pi, de stick of de telefoon. Dezelfde editor, dezelfde voorbeelden, dezelfde klank.</p>
+  <table class="plat stack">
+   <thead><tr><th>Waar</th><th>Wat het is</th><th>Zo maak je het</th></tr></thead>
+   <tbody>
+    <tr><td>Raspberry Pi 400</td><td>Bare metal op Circle: start in een paar seconden in de editor. Geluid via HDMI 0, muis, USB-camera, draaiknoppen op de GPIO, FM-zender. Ook de Pi 4 Model B met een USB-toetsenbord. SD-kaart of USB-stick vanaf 64 MB.</td><td><code>./bouw.sh</code> en <code>./maak-image.sh</code>, flashen met Raspberry Pi Imager</td></tr>
+    <tr><td>Pc-programma</td><td>Met SDL3: Linux x86-64, i686, ARM64 en armhf, Windows 64 en 32 bit, macOS Intel en Apple Silicon. In een venster, of zonder bureaublad op de Linux-console.</td><td><code>./bouw-pc.sh</code> (Windows: <code>bouw-pc.bat</code>)</td></tr>
+    <tr><td>KlankOS-stick</td><td>Een oude pc of laptop start rechtstreeks van de stick, zonder de harde schijf aan te raken. 32 en 64 bit, BIOS en UEFI, vanaf 256 MB geheugen.</td><td><code>./maak-pc-stick.sh</code></td></tr>
+    <tr><td>Alles op één stick</td><td>Start op een pc én op een Pi 400, met daarnaast de programma's voor Windows en Linux die de klanken van de stick gebruiken.</td><td><code>./maak-samen.sh</code></td></tr>
+    <tr><td>Android</td><td>Telefoon en tablet, Android 8 of nieuwer, 64 bit (arm64 en x86_64, dus ook Chromebooks). Met kantelen, schudden, kompas, camera en hockey.</td><td><code>./android/bouw-apk.sh</code></td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<style>
+#android{background:var(--blue);color:#fff}
+#android h2{color:var(--ye)}
+.and{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.and ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.and li::marker{font-family:VT323,monospace;color:var(--ye);font-size:22px}
+.and dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px;margin:0}
+.and dt{font-family:VT323,monospace;font-size:22px;color:var(--cy)}
+.and dd{margin:0}
+.and code{color:var(--ye)}
+@media(max-width:760px){.and{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="android">
+ <div class="wrap">
+  <h2>KlankOS op je telefoon</h2>
+  <div class="and">
+   <div>
+    <h3>Installeren</h3>
+    <ol>
+     <li>Zet <code>klankos.apk</code> op de telefoon: via mail, USB of de cloud.</li>
+     <li>Tik erop. Android vraagt de eerste keer of je apps uit deze bron wilt toestaan ("onbekende apps installeren"): zet dat aan voor de app waarmee je het bestand opent.</li>
+     <li>Bij de eerste start worden de 2600 voorbeelden klaargezet. Dat duurt een paar seconden.</li>
+     <li>Je eigen programma's staan in <code>Android/data/nl.audiocollages.klankos/files/klanken/</code>. Met Importeer open je een .kc of .rb van elders op de telefoon.</li>
+    </ol>
+   </div>
+   <div>
+    <h3>De telefoon als instrument</h3>
+    <dl>
+     <dt>Vinger</dt><dd>is de muis: slepen geeft <code>mouseX</code> en <code>mouseY</code>, aanraken <code>mouseB</code>.</dd>
+     <dt>Kantelen</dt><dd><code>tiltX</code> en <code>tiltY</code>, 0.5 is plat: waar een knikker heen zou rollen.</dd>
+     <dt>Schudden</dt><dd><code>shake</code>, van 0 stil tot 1 hard; zakt vanzelf weer.</dd>
+     <dt>Kompas</dt><dd><code>heading</code>: 0 noord, 0.25 oost, 0.5 zuid, 0.75 west. Draaien: <code>spin</code>.</dd>
+     <dt>Camera</dt><dd>De voorcamera voedt <code>cam</code>, <code>motion</code>, <code>motionX</code> en <code>motionY</code>, gespiegeld zoals een spiegel.</dd>
+     <dt>Toetsen</dt><dd>Twee balken met alles van F1 tot F10, Ctrl, pijltjes en <code>+1</code>/<code>-1</code> voor het getal onder de cursor. Een bluetooth-toetsenbord werkt zoals op de pc.</dd>
+    </dl>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.taal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;margin-top:20px}
+.taal details{border-top:2px solid var(--line)}
+.taal summary{cursor:pointer;padding:12px 0;font:400 26px/1.1 VT323,monospace;color:var(--head);min-height:44px}
+table.ref{border-collapse:collapse;width:100%;margin-bottom:12px}
+table.ref tr{display:block;padding:7px 0;border-bottom:1px solid var(--line)}
+table.ref td{display:block;padding:0;font-size:15px;color:var(--soft)}
+table.ref td:first-child{font-size:16px}
+table.ref code{color:var(--head)}
+.cpp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.cpp pre{background:#000;color:#fff;padding:14px 16px;border-radius:4px;font-size:20px;line-height:1.2;margin:0}
+@media(max-width:860px){.taal,.cpp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="taal">
+ <div class="wrap">
+  <h2>De taal</h2>
+  <div class="cpp">
+   <div>
+    <p>Een C++-subset die direct klinkt: variabelen, <code>static</code>, <code>const</code>, arrays, functies, <code>if</code>, <code>for</code> en <code>while</code>. Wat je in <code>out</code> zet, gaat naar links en rechts; <code>left</code> en <code>right</code> apart winnen van <code>out</code>.</p>
+    <p>Gewone variabelen beginnen elk sample opnieuw. Een <code>static</code> onthoudt zijn waarde. Elke <code>osc()</code> of <code>lpf()</code> in de tekst is een eigen oscillator of filter, ook in een lus: vier keer <code>saw()</code> in een <code>for</code> zijn vier oscillatoren.</p>
+    <p>Volledige C++ kan ook: zet je functies in <code>mijn-klanken/mijn_klanken.cpp</code>, compileer op de computer, en ze worden gewone woorden in de live taal.</p>
+   </div>
+<pre id="vb"><span class="k">static float</span> noten[] = {<span class="nm">48</span>, <span class="nm">55</span>, <span class="nm">58</span>, <span class="nm">60</span>};
+<span class="k">float</span> tel = <span class="f">metro</span>(<span class="nm">240</span>);
+<span class="v">out</span> = <span class="nm">0.3</span> * <span class="f">saw</span>(<span class="f">mtof</span>(noten[<span class="f">counter</span>(tel)]))
+      * <span class="f">env</span>(tel, <span class="nm">0.005</span>, <span class="nm">0.2</span>);
+<span class="v">out</span> += <span class="nm">0.2</span> * <span class="f">verb</span>(<span class="v">out</span>);   <span class="c">// galm</span></pre>
+  </div>
+  <div class="taal">
+   <div><h3>Functies</h3><details open><summary>Klankbronnen</summary><div class="scroll"><table class="ref"><tr><td><code>osc(hz)</code></td><td>sinusoscillator</td></tr><tr><td><code>sine(hz)</code></td><td>sinusoscillator (zelfde als osc)</td></tr><tr><td><code>saw(hz)</code></td><td>zaagtand -1..1 (zonder aliasing)</td></tr><tr><td><code>sqr(hz, breedte=0.5)</code></td><td>blokgolf -1..1</td></tr><tr><td><code>tri(hz)</code></td><td>driehoek -1..1</td></tr><tr><td><code>phasor(hz)</code></td><td>oplopende fase 0..1</td></tr><tr><td><code>noise()</code></td><td>witte ruis -1..1</td></tr><tr><td><code>pink()</code></td><td>roze ruis: zachter in de hoogte dan noise()</td></tr><tr><td><code>pluck(trigger, hz, demping=0.996)</code></td><td>getokkelde snaar (Karplus-Strong)</td></tr></table></div></details><details open><summary>Filters en effecten</summary><div class="scroll"><table class="ref"><tr><td><code>lpf(x, hz, q=0.707)</code></td><td>laagdoorlaatfilter</td></tr><tr><td><code>hpf(x, hz, q=0.707)</code></td><td>hoogdoorlaatfilter</td></tr><tr><td><code>bpf(x, hz, q=1)</code></td><td>banddoorlaatfilter</td></tr><tr><td><code>svf(x, hz, q=0.707, mode=0)</code></td><td>state-variable filter: mode 0 laag, 1 band, 2 hoog, 3 notch</td></tr><tr><td><code>ladder(x, hz, reso=0.5, drive=1)</code></td><td>Moog-ladderfilter, 4 polen (24 dB); reso 0..1 (bij 1 fluit hij zelf), drive: hoe hard erin</td></tr><tr><td><code>delay(x, sec)</code></td><td>vertraging (max 4 s)</td></tr><tr><td><code>echo(x, sec, terugkoppeling=0.5)</code></td><td>echo: x plus herhalingen</td></tr><tr><td><code>verb(x, ruimte=0.6, demping=0.4)</code></td><td>galm (alleen het galmsignaal)</td></tr><tr><td><code>freeverb(x, kamer=0.7, demping=0.5)</code></td><td>Freeverb: 8 kamfilters en 4 allpass, een grote ruime galm</td></tr><tr><td><code>chorus(x, stemmen=3, diepte=0.5)</code></td><td>chorus: kopieen die zacht zweven (1..6 stemmen)</td></tr><tr><td><code>flange(x, snelheid=0.3, diepte=0.6, terugkoppeling=0.5)</code></td><td>flanger: het straaljagergeluid</td></tr><tr><td><code>wavefold(x, hoeveel)</code></td><td>wavefolder: de golf terugvouwen (1 = niets, 4 = veel)</td></tr><tr><td><code>decimate(x, factor)</code></td><td>lagere samplefrequentie: houdt elke factor samples vast</td></tr><tr><td><code>drive(x, hoeveel=4)</code></td><td>vervorming (tanh)</td></tr><tr><td><code>crush(x, bits=4)</code></td><td>bitcrusher: minder bits</td></tr></table></div></details><details open><summary>Ritme en vorm</summary><div class="scroll"><table class="ref"><tr><td><code>metro(bpm)</code></td><td>1 op elke tel, anders 0 (alle metro&#x27;s lopen gelijk)</td></tr><tr><td><code>counter(trigger)</code></td><td>telt de triggers: 0 bij de eerste, dan 1, 2, 3 ...</td></tr><tr><td><code>env(trigger, aanzet, uitsterf)</code></td><td>envelope: start als trigger van 0 naar 1 gaat, tijden in s</td></tr><tr><td><code>adsr(gate, a, d, s, r)</code></td><td>ADSR-envelope: klinkt zolang gate 1 is</td></tr><tr><td><code>sah(x, trigger)</code></td><td>sample &amp; hold: onthoudt x bij elke trigger</td></tr><tr><td><code>smooth(x, sec)</code></td><td>maakt x traag: glijdt in ongeveer sec seconden</td></tr><tr><td><code>drum(nr, stap, stem=0)</code></td><td>drumalgoritme nr (1..64, Alt+R / Ctrl+B kiest live een ander) op stap (zestienden): sterkte van de slag, 0 = stil; stem 0 kick, 1 snare, 2 hihat, 3 perc, 4 snelheid, 5 lengte, 6 slice, 7 elke slag</td></tr></table></div></details><details><summary>Wiskunde</summary><div class="scroll"><table class="ref"><tr><td><code>sin(x)</code></td><td>sinus van x (radialen)</td></tr><tr><td><code>cos(x)</code></td><td>cosinus van x (radialen)</td></tr><tr><td><code>tan(x)</code></td><td>tangens van x</td></tr><tr><td><code>asin(x)</code></td><td>arcsinus</td></tr><tr><td><code>acos(x)</code></td><td>arccosinus</td></tr><tr><td><code>atan(x)</code></td><td>arctangens</td></tr><tr><td><code>atan2(y, x)</code></td><td>hoek van punt (x,y)</td></tr><tr><td><code>tanh(x)</code></td><td>zachte begrenzing, -1..1</td></tr><tr><td><code>sqrt(x)</code></td><td>wortel</td></tr><tr><td><code>pow(x, y)</code></td><td>x tot de macht y</td></tr><tr><td><code>exp(x)</code></td><td>e tot de macht x</td></tr><tr><td><code>log(x)</code></td><td>natuurlijke logaritme</td></tr><tr><td><code>log2(x)</code></td><td>logaritme met grondtal 2</td></tr><tr><td><code>log10(x)</code></td><td>logaritme met grondtal 10</td></tr><tr><td><code>abs(x)</code></td><td>absolute waarde</td></tr><tr><td><code>fabs(x)</code></td><td>absolute waarde</td></tr><tr><td><code>floor(x)</code></td><td>naar beneden afronden</td></tr><tr><td><code>ceil(x)</code></td><td>naar boven afronden</td></tr><tr><td><code>round(x)</code></td><td>afronden</td></tr><tr><td><code>trunc(x)</code></td><td>deel achter de komma weg</td></tr><tr><td><code>fmod(x, y)</code></td><td>rest van x / y</td></tr><tr><td><code>min(a, b)</code></td><td>kleinste</td></tr><tr><td><code>max(a, b)</code></td><td>grootste</td></tr><tr><td><code>clamp(x, lo, hi)</code></td><td>x begrensd tussen lo en hi</td></tr><tr><td><code>mix(a, b, f)</code></td><td>mengen: f=0 geeft a, f=1 geeft b</td></tr><tr><td><code>sign(x)</code></td><td>-1, 0 of 1</td></tr><tr><td><code>mtof(noot)</code></td><td>MIDI-noot naar Hz (69 = 440 Hz)</td></tr><tr><td><code>ftom(hz)</code></td><td>Hz naar MIDI-noot</td></tr><tr><td><code>db(x)</code></td><td>decibel naar versterking (db(-6) = 0.5)</td></tr><tr><td><code>wrap(x)</code></td><td>x teruggebracht naar 0..1</td></tr><tr><td><code>fract(x)</code></td><td>deel achter de komma</td></tr><tr><td><code>step(rand, x)</code></td><td>0 als x &lt; rand, anders 1</td></tr><tr><td><code>smoothstep(a, b, x)</code></td><td>zachte overgang 0..1 tussen a en b</td></tr><tr><td><code>rand()</code></td><td>toevalsgetal 0..1</td></tr></table></div></details><details><summary>Riemann</summary><div class="scroll"><table class="ref"><tr><td><code>nulpunt(k)</code></td><td>het k-de nulpunt van de zeta-functie (k = 1..200): 14.13, 21.02, 25.01 ...</td></tr><tr><td><code>zeta(t)</code></td><td>de zeta-functie op de kritieke lijn (Riemann-Siegel Z): nul bij elk nulpunt</td></tr><tr><td><code>priemgolf(x, n)</code></td><td>de priemen als schaduw van n nulpunten: ~1 bij een priemgetal, ~0 ertussen</td></tr></table></div></details><details><summary>Zintuigen (alleen op het apparaat)</summary><div class="scroll"><table class="ref"><tr><td><code>cam(x, y)</code></td><td>helderheid van het linker camerabeeld op plek x,y (0..1)</td></tr><tr><td><code>camr(x, y)</code></td><td>helderheid van het rechter camerabeeld op plek x,y (0..1)</td></tr><tr><td><code>fft(hz)</code></td><td>hoe luid de uitgang nu klinkt bij die frequentie (0 = -72 dB .. 1 = 0 dB)</td></tr><tr><td><code>wifi(nr)</code></td><td>wifi-netwerk nr (0 = sterkste): hoe dichtbij (0 ver/zwak .. 1 dichtbij/sterk); 0 als er geen is</td></tr><tr><td><code>wifimove(nr)</code></td><td>beweging bij wifi-netwerk nr: iemand loopt ertussen (0 rustig .. 1 veel)</td></tr><tr><td><code>wifix(nr)</code></td><td>plek van wifi-netwerk nr in de ruimte, links-rechts (0..1, de computer staat op 0.5)</td></tr><tr><td><code>wifiy(nr)</code></td><td>plek van wifi-netwerk nr in de ruimte, voor-achter (0..1)</td></tr><tr><td><code>wifivak(vak, raster)</code></td><td>energie van de wifi rond een vak van de matrix: nabije netwerken en beweging daar (0..1)</td></tr><tr><td><code>matrixvak(x, y, raster)</code></td><td>het vak van de matrix op plek x,y (0..1): 0 linksboven, telt per rij; bijv. matrixvak(wifiPosX, wifiPosY, 4)</td></tr><tr><td><code>granular(x, verhouding, ms=60)</code></td><td>toonhoogte verschuiven met korrels: 2 = octaaf hoger, 0.5 = lager</td></tr><tr><td><code>engine(model, gate, hz, harm=0.5, timbre=0.5, morph=0.5)</code></td><td>klankmotor 0..18 (F1: AUDIO-ENGINES): 0 virtueel analoog, 1 waveshaper, 2 fm, 3 formant, 4 additief, 5 wavetable, 6 akkoorden, 7 zang, 8 zwerm, 9 ruis, 10 deeltjes, 11 snaar, 12 modal, 13 basdrum, 14 snare, 15 hihat, 16 fasevervorming, 17 golfterrein, 18 chiptune, 19 6-op fm (Dexed), 20 padsynth (ZynAddSubFX), 21 toonwielorgel (setBfree), 22 pijporgel (Aeolus), 23 piano</td></tr><tr><td><code>lamp(nr, r, g, b)</code></td><td>lampen op het netwerk: doet in deze versie niets (geeft 0)</td></tr></table></div></details></div>
+   <div><h3>Variabelen</h3><details open><summary>De basis</summary><div class="scroll"><table class="ref"><tr><td><code>t</code></td><td>tijd in seconden sinds het opstarten (loopt door bij live wijzigen)</td></tr><tr><td><code>n</code></td><td>samplenummer sinds het opstarten (48000 per seconde)</td></tr><tr><td><code>bb</code></td><td>bytebeat-teller: geheel getal dat 8000 keer per seconde ophoogt</td></tr><tr><td><code>sr</code></td><td>samplefrequentie (48000)</td></tr><tr><td><code>PI</code></td><td>3.14159...</td></tr><tr><td><code>TAU</code></td><td>2 * PI</td></tr><tr><td><code>out</code></td><td>uitgang mono (-1..1), gaat naar links en rechts</td></tr><tr><td><code>left</code></td><td>uitgang links (als je die zet, wint hij van out)</td></tr><tr><td><code>right</code></td><td>uitgang rechts (als je die zet, wint hij van out)</td></tr></table></div></details><details open><summary>Muis</summary><div class="scroll"><table class="ref"><tr><td><code>mouseX</code></td><td>muis horizontaal (0..1)</td></tr><tr><td><code>mouseY</code></td><td>muis verticaal (0 boven .. 1 onder)</td></tr><tr><td><code>mouseB</code></td><td>muisknoppen: 1 links, 2 rechts, 4 midden (opgeteld)</td></tr><tr><td><code>wheel</code></td><td>muiswiel: telt op en af bij draaien</td></tr></table></div></details><details><summary>Draaiknoppen (GPIO)</summary><div class="scroll"><table class="ref"><tr><td><code>enc1</code></td><td>draaiknop 1 op de GPIO: telt een op of af per klik (begint bij 0)</td></tr><tr><td><code>enc2</code></td><td>draaiknop 2 op de GPIO: telt een op of af per klik</td></tr><tr><td><code>enc3</code></td><td>draaiknop 3 op de GPIO: telt een op of af per klik</td></tr><tr><td><code>enc4</code></td><td>draaiknop 4 op de GPIO: telt een op of af per klik</td></tr><tr><td><code>knop1</code></td><td>drukknop van draaiknop 1: 1 zolang ingedrukt, anders 0</td></tr><tr><td><code>knop2</code></td><td>drukknop van draaiknop 2: 1 zolang ingedrukt</td></tr><tr><td><code>knop3</code></td><td>drukknop van draaiknop 3: 1 zolang ingedrukt</td></tr><tr><td><code>knop4</code></td><td>drukknop van draaiknop 4: 1 zolang ingedrukt</td></tr></table></div></details><details><summary>Camera en stereo</summary><div class="scroll"><table class="ref"><tr><td><code>cam</code></td><td>camera: gemiddelde helderheid (0..1)</td></tr><tr><td><code>camL</code></td><td>camera: helderheid linker beeld (0..1)</td></tr><tr><td><code>camR</code></td><td>camera: helderheid rechter beeld (0..1)</td></tr><tr><td><code>motion</code></td><td>camera: hoeveelheid beweging (0..1)</td></tr><tr><td><code>motionX</code></td><td>camera: horizontale plek van de beweging (0 links .. 1 rechts)</td></tr><tr><td><code>motionY</code></td><td>camera: verticale plek van de beweging (0 boven .. 1 onder)</td></tr><tr><td><code>depth</code></td><td>stereocamera: nabijheid uit verschil links/rechts (0 ver .. 1 dichtbij)</td></tr><tr><td><code>camOK</code></td><td>1 als de camera beeld levert, anders 0</td></tr></table></div></details><details><summary>Gitaar (Pico)</summary><div class="scroll"><table class="ref"><tr><td><code>fret</code></td><td>gitaar: de hoogste ingedrukte fret, 1 (groen) .. 5 (oranje), 0 = geen</td></tr><tr><td><code>fret1</code></td><td>gitaar: groene fret, 1 zolang ingedrukt</td></tr><tr><td><code>fret2</code></td><td>gitaar: rode fret, 1 zolang ingedrukt</td></tr><tr><td><code>fret3</code></td><td>gitaar: gele fret, 1 zolang ingedrukt</td></tr><tr><td><code>fret4</code></td><td>gitaar: blauwe fret, 1 zolang ingedrukt</td></tr><tr><td><code>fret5</code></td><td>gitaar: oranje fret, 1 zolang ingedrukt</td></tr><tr><td><code>frets</code></td><td>gitaar: alle frets als getal: groen 1 + rood 2 + geel 4 + blauw 8 + oranje 16</td></tr><tr><td><code>strum</code></td><td>gitaar: 1 bij elke aanslag (strum), een sample lang zoals metro(): een trigger voor env()</td></tr><tr><td><code>strums</code></td><td>gitaar: telt de aanslagen (strum omlaag en omhoog)</td></tr><tr><td><code>strumop</code></td><td>gitaar: 1 als de laatste aanslag omhoog was, 0 omlaag</td></tr><tr><td><code>whammy</code></td><td>gitaar: de whammybar, 0 (los) .. 1 (helemaal ingedrukt)</td></tr><tr><td><code>stickX</code></td><td>gitaar: het stickje, 0 links .. 1 rechts (0.5 midden)</td></tr><tr><td><code>stickY</code></td><td>gitaar: het stickje, 0 onder .. 1 boven (0.5 midden)</td></tr><tr><td><code>touchbar</code></td><td>gitaar: touchbar op de hals (World Tour), 0 = niet aangeraakt .. 1</td></tr><tr><td><code>gitplus</code></td><td>gitaar: de plusknop (+), 1 zolang ingedrukt</td></tr><tr><td><code>gitmin</code></td><td>gitaar: de minknop (-), 1 zolang ingedrukt</td></tr><tr><td><code>gitOK</code></td><td>1 als de gitaar (Pico) is aangesloten, anders 0</td></tr></table></div></details><details><summary>Telefoon</summary><div class="scroll"><table class="ref"><tr><td><code>tiltX</code></td><td>kantelen (telefoon): 0 linkerkant omlaag .. 0.5 plat .. 1 rechterkant omlaag</td></tr><tr><td><code>tiltY</code></td><td>kantelen (telefoon): 0 bovenkant omlaag .. 0.5 plat .. 1 onderkant omlaag</td></tr><tr><td><code>shake</code></td><td>schudden (telefoon): 0 stil .. 1 hard, zakt vanzelf weer</td></tr><tr><td><code>spin</code></td><td>draaien om het scherm (telefoon): -1 rechtsom .. 0 stil .. 1 linksom</td></tr><tr><td><code>heading</code></td><td>kompas (telefoon): 0 noord, 0.25 oost, 0.5 zuid, 0.75 west</td></tr><tr><td><code>sensorOK</code></td><td>1 als er bewegingssensoren zijn (telefoon, tablet), anders 0</td></tr></table></div></details><details><summary>Pingponghockey</summary><div class="scroll"><table class="ref"><tr><td><code>hockey</code></td><td>pingponghockey (knop Hockey): 1 zolang je speelt, anders 0</td></tr><tr><td><code>puckX</code></td><td>hockey: de puck, 0 links .. 1 rechts (0.5 zonder spel)</td></tr><tr><td><code>puckY</code></td><td>hockey: de puck, 0 onder .. 1 boven (0.5 zonder spel)</td></tr><tr><td><code>puckV</code></td><td>hockey: hoe snel de puck gaat (0 stil .. 1 op zijn hardst)</td></tr><tr><td><code>puckAan</code></td><td>hockey: 1 als de puck het geluid aan heeft, 0 uit (1 zonder spel)</td></tr><tr><td><code>hockeySlag</code></td><td>hockey: 1 bij jouw slag, een sample lang zoals metro(): een trigger voor env()</td></tr><tr><td><code>hockeyRobotSlag</code></td><td>hockey: 1 bij een slag van de robot, een sample lang</td></tr><tr><td><code>hockeyGoal</code></td><td>hockey: 1 als jij scoort, een sample lang</td></tr><tr><td><code>hockeyTegengoal</code></td><td>hockey: 1 als de robot scoort, een sample lang</td></tr><tr><td><code>hockeyScore</code></td><td>hockey: jouw doelpunten</td></tr><tr><td><code>hockeyRobotScore</code></td><td>hockey: de doelpunten van de robot</td></tr></table></div></details><details><summary>Wifi-ruimte</summary><div class="scroll"><table class="ref"><tr><td><code>wifiCount</code></td><td>wifi-ruimte: hoeveel netwerken de computer hoort (0..16)</td></tr><tr><td><code>wifiPosX</code></td><td>wifi-ruimte: waar jij bent in de ruimte, links-rechts (0..1); beweging in de kamer trekt je erheen</td></tr><tr><td><code>wifiPosY</code></td><td>wifi-ruimte: waar jij bent, voor-achter (0 boven .. 1 onder)</td></tr><tr><td><code>wifiMotion</code></td><td>wifi-ruimte: hoeveel er beweegt in de kamer (0 stil .. 1 druk)</td></tr><tr><td><code>wifiOK</code></td><td>1 als de wifi echt gemeten wordt, 0 als hij nagebootst is (geen wifi)</td></tr><tr><td><code>matrixRaster</code></td><td>wifi-ruimte (F10): het raster van de matrix (2..8 vakken per kant); -1 = geen matrix</td></tr><tr><td><code>matrixVak</code></td><td>wifi-ruimte (F10): het vak dat nu speelt (0 linksboven, telt per rij); -1 = geen</td></tr><tr><td><code>matrixStap</code></td><td>wifi-ruimte (F10): de stap van de sequencers (0..15), licht op in de lagen; -1 = geen</td></tr></table></div></details><details><summary>Beeld (F10)</summary><div class="scroll"><table class="ref"><tr><td><code>lifeBorn</code></td><td>leven (F10): geboren bij zoveel buren, als cijfers (3 = gewoon, 36 = 3 of 6); -1 = vanzelf</td></tr><tr><td><code>lifeStay</code></td><td>leven (F10): blijft leven bij zoveel buren (23 = gewoon, 234 = 2, 3 of 4); -1 = vanzelf</td></tr><tr><td><code>lifeColor</code></td><td>leven (F10): kleur van wat het geluid zaait (0..1: rood, geel, groen, blauw, paars); -1 = per toonhoogte</td></tr><tr><td><code>lifeSeed</code></td><td>leven (F10): hoeveel het geluid zaait (0 niets .. 1 veel); -1 = vanzelf</td></tr><tr><td><code>tunnelZoom</code></td><td>tunnel (F10): hoe diep (0 ondiep .. 1 eindeloos); -1 = vanzelf (de bassen)</td></tr><tr><td><code>tunnelSpin</code></td><td>tunnel (F10): hoe hard hij wervelt (0 niet .. 1 wild; hij staat stil en draait niet rond); -1 = vanzelf (de middentonen)</td></tr><tr><td><code>tunnelColor</code></td><td>tunnel (F10): kleur (0..1: rood, geel, groen, blauw, paars); -1 = vanzelf (de toonhoogte)</td></tr><tr><td><code>tunnelSpeed</code></td><td>tunnel (F10): hoe snel hij wervelt (0 langzaam .. 1 snel); -1 = vanzelf (hoe luid)</td></tr><tr><td><code>tunnelWarp</code></td><td>tunnel (F10): vervorming, de wand golft (0 recht .. 1 wild); -1 = vanzelf (de hoge tonen)</td></tr><tr><td><code>flyLine</code></td><td>3D-wereld (F10: ruimte): vlieg naar deze regel van de code (1, 2, ...); -1 = vanzelf, langs alle regels</td></tr><tr><td><code>flySpeed</code></td><td>3D-wereld: hoe snel de camera vliegt (0 stil .. 1 snel); -1 = vanzelf (hoe luid)</td></tr><tr><td><code>flyHeight</code></td><td>3D-wereld: hoe hoog de camera vliegt (0 laag .. 1 hoog); -1 = vanzelf (de bassen)</td></tr><tr><td><code>flyTurn</code></td><td>3D-wereld: opzij kijken (0 links .. 0.5 recht vooruit .. 1 rechts); -1 = vanzelf</td></tr><tr><td><code>flySide</code></td><td>3D-wereld: opzij vliegen, heen en weer over de weg (0 links .. 0.5 midden .. 1 rechts); -1 = vanzelf</td></tr></table></div></details><details><summary>Overig</summary><div class="scroll"><table class="ref"><tr><td><code>rhythm</code></td><td>het drumalgoritme dat Alt+R / Ctrl+B koos (1..64), 0 = dat van het programma zelf</td></tr><tr><td><code>market</code></td><td>koersen: in deze versie altijd 0 (geen netwerk)</td></tr><tr><td><code>gold</code></td><td>goudprijs: in deze versie altijd 0 (geen netwerk)</td></tr><tr><td><code>silicon</code></td><td>siliciumkoers: in deze versie altijd 0 (geen netwerk)</td></tr><tr><td><code>goldMove</code></td><td>verandering van goud: in deze versie altijd 0</td></tr><tr><td><code>siliconMove</code></td><td>verandering van silicium: in deze versie altijd 0</td></tr><tr><td><code>lampen</code></td><td>lampen op het netwerk: in deze versie altijd 0</td></tr></table></div></details></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#bouwen{background:var(--zone)}
+.copy{display:flex;justify-content:space-between;align-items:center;background:#000;color:var(--gy);padding:6px 10px 6px 16px;border-radius:4px 4px 0 0;font-size:14px}
+.copy button{background:var(--ye);color:#000;border:0;border-radius:3px;min-height:36px;padding:4px 14px;font-weight:600}
+#bouwcode{background:#000;color:#fff;margin:0;padding:12px 16px 16px;border-radius:0 0 4px 4px;font-size:20px;line-height:1.25}
+#bouwcode .c{color:var(--gy)}
+.bouw{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px 48px;align-items:start}
+@media(max-width:860px){.bouw{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="bouwen">
+ <div class="wrap bouw">
+  <div>
+   <h2>Zelf bouwen</h2>
+   <div class="copy"><span>vanuit de map klankos/</span><button type="button" id="kopieer">Kopieer</button></div>
+<pre id="bouwcode">./bouw.sh            <span class="c"># build/kernel7l.img (eerste keer: Circle ophalen en bouwen)</span>
+./maak-image.sh      <span class="c"># build/klankos.img, 64 MB, voor de Pi 400</span>
+./test/test.sh       <span class="c"># tests op de pc</span>
+
+./bouw-pc.sh         <span class="c"># KlankOS als programma: build-pc/klankos</span>
+./bouw-pc.sh test    <span class="c"># ... en alle voorbeelden door het geluidspad</span>
+./maak-pc-stick.sh   <span class="c"># build/klankos-pc.img, de stick voor pc's</span>
+./maak-programmas.sh <span class="c"># build/programma/: Windows en Linux, 32/64 bit, ARM</span>
+./maak-samen.sh      <span class="c"># build/klankos-pc-pi.img: alles op één stick</span>
+./android/bouw-apk.sh <span class="c"># android/build/klankos.apk</span></pre>
+  </div>
+  <div>
+   <h3>Wat erin zit</h3>
+   <p>De live taal (compiler en virtuele machine), een eigen USB Video Class-driver met snelle MJPEG-decoder, HDMI-geluid dat programma's live in elkaar laat overvloeien, de editor met hulp op elk woord (<kbd>F1</kbd>), en tests voor alles wat niet aan hardware vastzit.</p>
+   <p>De Android-app wordt gebouwd zonder Android Studio, Gradle of NDK: gewone clang en lld, en van Android alleen libc, libm en liblog.</p>
+   <p><a href="handleiding.html">Lees de volledige handleiding</a>: aansluiten, de eerste klank, camera en stereo, problemen oplossen en de binnenkant.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:#000;color:#cfcfe0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+footer b{font:400 30px/1 VT323,monospace;color:var(--ye)}
+footer a{color:var(--cy)}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <div><b>KlankOS</b><p style="margin:.4em 0 0">Live C++-klank. Een project van <a href="https://audiocollages.com">audiocollages.com</a>.</p></div>
+  <p style="max-width:36em;margin:0">KlankOS gebruikt <a href="https://github.com/rsta2/circle">Circle</a> (GPLv3); <code>kernel7l.img</code> valt daarom onder de GPLv3. De Raspberry Pi-firmware valt onder LICENCE.broadcom. De drumalgoritmes komen uit de Sonic Pi Slice Player.</p>
+ </div>
+</footer>
+
+<script src="drums.js"></script>
+<script src="klank.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const START = `// WELKOM - een arpeggio met galm
+// Probeer: verander 240 (het tempo) of de noten, en druk F5.
+// Muisvlak: links/rechts opent het filter.
+
+static float noten[] = {48, 55, 58, 60, 63, 67};
+float tel = metro(240);
+float hz = mtof(noten[counter(tel)]);
+out = 0.3 * lpf(saw(hz), 400 + 3000 * mouseX, 4) * env(tel, 0.005, 0.25);
+out += 0.25 * verb(out, 0.7);
+`;
+const MAPS = [["voorbeelden",255,"basis, synthese, leren"],["techno",255,"minimal techno"],["bytebeat",255,"formules met bits"],["gitaar",255,"voor de Wii-gitaar"],["natuurkunde",23,"snaren, vellen, buizen"],["riemann",12,"de zeta-functie"],["tonnetz",9,"muziek als meetkunde"],["beweging",8,"voor de telefoon"],["tunnel",512,"64 ritmes, 8 stromingen"],["vijf",512,"vijf ritmes tegelijk"],["ambient",512,"drie lagen door elkaar"]];
+const PICKS = [["voorbeelden","037-fm-klok","FM-klok"],["natuurkunde","001-gitaar-nylon","Nylon gitaar"],["bytebeat","002-klassiek-2","Bytebeat"],["techno","005-klassiek-5","Techno"],["tonnetz","001-wandeling-plr","Tonnetz"],["riemann","003-priemen-uit-de-schaduw-3-nulpunten","Priemgetallen"],["tunnel","110-dub-tresillo","Tunnel"]];
+
+// ---------- highlighting
+const KW = new Set("float int double bool unsigned void static const if else for while return break continue true false".split(" "));
+const FN = new Set("sin cos tan asin acos atan atan2 tanh sqrt pow exp log log2 log10 abs fabs floor ceil round trunc fmod min max clamp mix sign mtof ftom db wrap step smoothstep drive crush fract nulpunt zeta priemgolf rand noise cam camr fft drum lamp wifi wifimove wifix wifiy wifivak matrixvak osc sine saw sqr tri phasor lpf hpf bpf smooth delay echo env adsr metro counter sah pluck verb decimate engine ladder svf chorus flange granular freeverb wavefold pink".split(" "));
+const VR = new Set(Object.keys(Klank.VARS));
+function hl(src) {
+  return src.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\b\d+\.?\d*(?:e[+-]?\d+)?f?\b|\.\d+\b)|([A-Za-z_]\w*)|([&<>])/g, (m, c, n, w, h) => {
+    if (c) return `<span class="c">${esc(c)}</span>`;
+    if (n) return `<span class="nm">${n}</span>`;
+    if (w) return KW.has(w) ? `<span class="k">${w}</span>` : FN.has(w) ? `<span class="f">${w}</span>` : VR.has(w) ? `<span class="v">${w}</span>` : w;
+    return esc(h);
+  }) + "\n";
+}
+const ta = $("code"), pre = $("hl");
+const paint = () => { pre.innerHTML = hl(ta.value); pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
+ta.addEventListener("input", () => { paint(); try { localStorage.setItem("klankos-code", ta.value); } catch (e) {} });
+ta.addEventListener("scroll", () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });
+
+// ---------- inputs
+const io = { mouseX: 0.5, mouseY: 0.5, mouseB: 0, wheel: 0, enc1: 0, enc2: 0, enc3: 0, enc4: 0, knop1: 0, knop2: 0, knop3: 0, knop4: 0 };
+const pad = $("pad"), dot = $("dot");
+function padMove(e) {
+  const r = pad.getBoundingClientRect();
+  io.mouseX = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  io.mouseY = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  dot.style.left = io.mouseX * 100 + "%"; dot.style.top = io.mouseY * 100 + "%";
+}
+pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); io.mouseB = 1; padMove(e); });
+pad.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || io.mouseB) padMove(e); });
+pad.addEventListener("pointerup", () => { io.mouseB = 0; });
+pad.addEventListener("pointercancel", () => { io.mouseB = 0; });
+pad.addEventListener("wheel", e => { e.preventDefault(); io.wheel += e.deltaY < 0 ? 1 : -1; }, { passive: false });
+
+const kn = $("knobs");
+kn.innerHTML = [1, 2, 3, 4].map(i => `<span class="knob">enc${i}<button type="button" data-e="${i}" data-d="-1" aria-label="enc${i} lager">−</button><output id="e${i}">0</output><button type="button" data-e="${i}" data-d="1" aria-label="enc${i} hoger">+</button></span>`).join("")
+  + [1, 2, 3, 4].map(i => `<button type="button" class="knop" data-k="${i}" aria-pressed="false" title="knop${i}">k${i}</button>`).join("")
+  + `<label>volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"></label>`;
+kn.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.e) { const k = "enc" + b.dataset.e; io[k] += +b.dataset.d; $("e" + b.dataset.e).textContent = io[k]; }
+  if (b.dataset.k) { const k = "knop" + b.dataset.k; io[k] = io[k] ? 0 : 1; b.setAttribute("aria-pressed", io[k] ? "true" : "false"); }
+});
+let vol = 0.7; $("vol").addEventListener("input", e => { vol = +e.target.value; });
+
+// ---------- audio
+let ac = null, node = null, cur = null, old = null, n = 0, playing = false;
+const SC = new Float32Array(2048); let scN = 0;
+const tL = new Float32Array(4096), tR = new Float32Array(4096);
+function audio() {
+  if (ac) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { msg("Deze browser heeft geen Web Audio.", true); return false; }
+  try { ac = new AC({ sampleRate: 48000 }); } catch (e) { ac = new AC(); }
+  node = ac.createScriptProcessor(2048, 0, 2);
+  node.onaudioprocess = ev => {
+    const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1), N = L.length;
+    if (!cur) { L.fill(0); R.fill(0); return; }
+    const n0 = n;
+    try { n = cur.run(L, R, N, io, n0); } catch (e) { L.fill(0); R.fill(0); cur = null; setTimeout(() => msg("fout tijdens het spelen: " + e.message, true)); return; }
+    if (old) {
+      try { old.run(tL, tR, N, io, n0); for (let i = 0; i < N; i++) { const f = i / N; L[i] = L[i] * f + tL[i] * (1 - f); R[i] = R[i] * f + tR[i] * (1 - f); } } catch (e) {}
+      old = null;
+    }
+    for (let i = 0; i < N; i++) {
+      let l = L[i] * vol, r = R[i] * vol;
+      L[i] = l > 1 ? 1 : l < -1 ? -1 : l; R[i] = r > 1 ? 1 : r < -1 ? -1 : r;
+    }
+    SC.set(L.subarray(0, Math.min(N, 2048))); scN = N;
+  };
+  node.connect(ac.destination);
+  return true;
+}
+let file = "welkom.kc";
+function msg(t, err) { const m = $("msg"); m.textContent = t; m.className = err ? "err" : ""; }
+function play() {
+  if (!audio()) return;
+  ac.resume();
+  let p;
+  Klank.R.warn.clear();
+  try { p = Klank.compile(ta.value); } catch (e) { msg("fout: " + e.message + (playing ? "  (het vorige programma speelt door)" : ""), true); return; }
+  if (cur) old = cur;
+  cur = p; playing = true;
+  msg("speelt: " + file);
+  $("speel").textContent = "▶ Opnieuw";
+}
+function stop() { cur = null; old = null; playing = false; $("speel").textContent = "▶ Speel"; msg("stil"); }
+$("speel").addEventListener("click", play);
+$("stil").addEventListener("click", stop);
+setInterval(() => {
+  if (playing && cur && Klank.R.warn.size) msg("speelt: " + file + "  ·  in de browser stil: " + [...Klank.R.warn].join(", "));
+}, 1000);
+
+// number under the cursor: Ctrl+arrow up/down, like on the Pi
+function nudge(dir) {
+  const v = ta.value, c = ta.selectionStart;
+  let a = c, b = c;
+  while (a > 0 && /[0-9.]/.test(v[a - 1])) a--;
+  while (b < v.length && /[0-9.]/.test(v[b])) b++;
+  if (a === b) return false;
+  if (a > 0 && v[a - 1] === "-" && !/[\w)\]]/.test(v[a - 2] || "")) a--;
+  const s = v.slice(a, b); if (!/^-?\d*\.?\d+$|^-?\d+\.$/.test(s)) return false;
+  const dotp = s.indexOf("."), pos = Math.min(Math.max(c - a, 0), s.length - 1);
+  const intEnd = dotp < 0 ? s.length : dotp;
+  let k = pos < intEnd ? intEnd - 1 - pos : -(pos - intEnd);
+  if (pos === dotp) k = 0;
+  const dec = dotp < 0 ? 0 : s.length - dotp - 1;
+  const nv = (parseFloat(s) + dir * Math.pow(10, k)).toFixed(dec);
+  ta.value = v.slice(0, a) + nv + v.slice(b);
+  const nc = c + (nv.length - s.length); ta.setSelectionRange(nc, nc);
+  paint(); if (playing) play();
+  return true;
+}
+ta.addEventListener("keydown", e => {
+  if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); paint(); }
+  else if ((e.ctrlKey || e.altKey) && (e.key === "ArrowUp" || e.key === "ArrowDown")) { if (nudge(e.key === "ArrowUp" ? 1 : -1)) e.preventDefault(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "F5" || (e.key === "Enter" && (e.ctrlKey || e.metaKey)) || (e.key === "r" && e.ctrlKey && document.activeElement === ta)) { e.preventDefault(); play(); }
+  else if (e.key === "Escape") { stop(); }
+  else if (e.key === "F4") { e.preventDefault(); next(); }
+});
+
+// scope
+const cv = $("scope"), g = cv.getContext("2d");
+function draw() {
+  const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1;
+  if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
+  g.setTransform(d, 0, 0, d, 0, 0);
+  g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#0000aa"; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (playing && scN) {
+    let s = 0; for (let i = 1; i < 1024; i++) if (SC[i - 1] <= 0 && SC[i] > 0) { s = i; break; }
+    g.strokeStyle = "#55ff55"; g.lineWidth = 1.5; g.beginPath();
+    const len = Math.min(1024, scN - s);
+    for (let i = 0; i < len; i++) { const x = i / (len - 1) * w, y = h / 2 - SC[s + i] * h * 0.45; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---------- library
+const cache = {};
+let map = null, items = [], shown = [], idx = -1;
+function loadMap(m) {
+  if (cache[m]) return Promise.resolve(cache[m]);
+  const lb = $("laad"); lb.textContent = "laden…";
+  return new Promise((ok, fail) => {
+    const sc = document.createElement("script");
+    sc.src = "kc/" + m + ".js";
+    sc.onload = () => { lb.textContent = ""; if (window.KC && KC[m]) ok(cache[m] = KC[m]); else fail(new Error("kon " + m + " niet laden")); };
+    sc.onerror = () => { lb.textContent = ""; fail(new Error("kon " + m + " niet laden")); };
+    document.head.appendChild(sc);
+  });
+}
+function renderMaps() {
+  $("maps").innerHTML = MAPS.map(([m, c, d]) => `<button type="button" data-m="${m}" aria-pressed="${m === map}">${m} · ${c}<small>${d}</small></button>`).join("");
+}
+function renderList() {
+  const q = $("zoek").value.trim().toLowerCase();
+  shown = items.filter(it => !q || it[0].toLowerCase().includes(q) || it[1].toLowerCase().includes(q) || it[2].slice(0, 400).toLowerCase().includes(q));
+  $("lijst").innerHTML = shown.slice(0, 600).map((it, i) => `<li><button type="button" data-i="${i}" class="${it[0] === file.replace(/^.*\//, "").replace(/\.kc$/, "") ? "on" : ""}"><span>${esc(it[0].slice(0, 3))}</span>${esc(it[1])}</button></li>`).join("")
+    + (shown.length > 600 ? `<li style="padding:10px 4px;color:var(--soft)">en nog ${shown.length - 600}: zoek verder</li>` : "")
+    + (!shown.length ? `<li style="padding:10px 4px;color:var(--soft)">niets gevonden</li>` : "");
+}
+async function openMap(m) {
+  map = m; renderMaps();
+  try { const d = await loadMap(m); items = d.items; $("info").textContent = d.info; renderList(); }
+  catch (e) { $("laad").textContent = e.message; }
+}
+function openItem(m, it) {
+  ta.value = it[2]; ta.scrollTop = 0; paint();
+  file = m + "/" + it[0] + ".kc"; $("naam").textContent = file;
+  play();
+}
+$("maps").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("zoek").value = ""; openMap(b.dataset.m); } });
+$("zoek").addEventListener("input", renderList);
+$("lijst").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  idx = +b.dataset.i; openItem(map, shown[idx]); renderList();
+  if (innerWidth < 900) $("probeer").scrollIntoView();
+});
+function next() {
+  if (!shown.length) return;
+  idx = (idx + 1) % shown.length; openItem(map, shown[idx]); renderList();
+}
+$("picks").innerHTML = PICKS.map(([m, f, t], i) => `<button type="button" data-p="${i}" aria-pressed="false">${t}</button>`).join("");
+$("picks").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const [m, f] = PICKS[+b.dataset.p];
+  for (const x of $("picks").children) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+  if (!audio()) return; ac.resume();
+  msg("laden…");
+  try {
+    const d = await loadMap(m); const it = d.items.find(x => x[0] === f) || d.items[0];
+    if (map !== m) { map = m; items = d.items; $("zoek").value = ""; $("info").textContent = d.info; renderMaps(); }
+    renderList(); idx = shown.indexOf(it); openItem(m, it); renderList();
+  } catch (err) { msg(err.message, true); }
+});
+
+$("kopieer").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("bouwcode").textContent); $("kopieer").textContent = "Gekopieerd"; setTimeout(() => $("kopieer").textContent = "Kopieer", 1500); }
+  catch (e) { $("kopieer").textContent = "Selecteer en kopieer zelf"; }
+});
+
+let saved = null; try { saved = localStorage.getItem("klankos-code"); } catch (e) {}
+ta.value = saved || START; paint();
+renderMaps(); openMap("voorbeelden");
+}
+</script>
+</body>
+</html>

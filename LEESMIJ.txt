@@ -1,0 +1,22 @@
+KlankOS-website
+===============
+
+Zet de hele map op een webserver (bijv. als klankos.audiocollages.com of in
+een map op audiocollages.com). Er is geen server-software nodig: alleen
+gewone bestanden. Werkt ook op GitHub Pages, Netlify of Neocities.
+
+Lokaal bekijken: dubbelklik op index.html. Alles werkt ook zonder server.
+
+Bestanden
+  index.html        de site
+  klank.js          de KlankOS-taal in de browser (compiler naar JavaScript)
+  drums.js          de 64 drumalgoritmes (uit src/drums.cpp)
+  handleiding.html  installatie.html uit de broncode
+  kc/*.js           de 2608 voorbeelden, per map (alleen geladen als je
+                    die map opent)
+
+Lettertypen (VT323, IBM Plex Sans) komen van Google Fonts. Zonder internet
+valt de site terug op een gewoon lettertype.
+
+Een downloadknop voor klankos.apk of de images: zet het bestand in deze map
+en voeg in index.html een link toe, bijv. <a href="klankos.apk">.

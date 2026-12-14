@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KlankOS installeren</title>
+<style>
+:root {
+  --bg: #f7f5ef; --fg: #1d1d1b; --muted: #66645c; --line: #dcd8cc;
+  --card: #ffffff; --accent: #0b7a75; --accent-bg: #e3f2f0; --warn: #9a5b00; --warn-bg: #fdf1dc;
+  --code-bg: #14161a; --code-fg: #e8e6df; --kw: #6fd3e0; --fn: #8be38b; --num: #f2d16b; --cm: #8b8f97;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121315; --fg: #e9e7e1; --muted: #a09d94; --line: #2c2e32;
+    --card: #1a1c1f; --accent: #5cc8c0; --accent-bg: #16302e; --warn: #f0b45c; --warn-bg: #33270f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --fg: #e9e7e1; --muted: #a09d94; --line: #2c2e32;
+  --card: #1a1c1f; --accent: #5cc8c0; --accent-bg: #16302e; --warn: #f0b45c; --warn-bg: #33270f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px 80px; }
+header.top { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 8px; }
+.logo { font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; color: var(--accent); }
+h1 { font-size: 2.1rem; line-height: 1.15; margin: 10px 0 8px; }
+.lead { color: var(--muted); font-size: 1.08rem; margin: 0; }
+h2 { font-size: 1.35rem; margin: 48px 0 10px; padding-top: 8px; }
+h2 .nr { display: inline-block; min-width: 1.8em; color: var(--accent); font-family: ui-monospace, Menlo, Consolas, monospace; }
+h3 { font-size: 1.05rem; margin: 26px 0 6px; }
+p, li { max-width: 72ch; }
+a { color: var(--accent); }
+code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--accent-bg); padding: 1px 5px; border-radius: 4px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); }
+pre { background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 8px;
+  overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre .k { color: var(--kw); } pre .f { color: var(--fn); } pre .n { color: var(--num); } pre .c { color: var(--cm); }
+nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-top: 24px; }
+nav.toc ol { margin: 0; padding-left: 0; list-style-position: inside; columns: 2; column-gap: 32px; }
+nav.toc li { margin: 2px 0; }
+@media (max-width: 600px) { nav.toc ol { columns: 1; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card b { display: block; margin-bottom: 2px; }
+.card span { color: var(--muted); font-size: .93rem; }
+.note { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+.warn { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+ol.steps { padding-left: 0; list-style: none; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 42px; margin: 14px 0; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--bg); font: 600 14px/28px ui-monospace, Menlo, monospace; text-align: center; }
+.os { display: flex; gap: 6px; margin: 12px 0 0; flex-wrap: wrap; }
+.os button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  padding: 4px 12px; border-radius: 20px; cursor: pointer; }
+.os button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.ospane[hidden] { display: none; }
+figure { margin: 18px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div class="logo">KLANKOS</div>
+  <h1>Live C++ klank op de Raspberry Pi 400</h1>
+  <p class="lead">Een eigen besturingssysteem dat direct opstart in een C++-geluidsomgeving: typen op het ingebouwde toetsenbord, geluid via HDMI, muis en (stereo)camera als bediening, en 255 voorbeelden om mee te beginnen. Deze pagina legt uit hoe je het op een Raspberry Pi zet, en hoe je het zelf bouwt.</p>
+</header>
+
+<nav class="toc" aria-label="Inhoud">
+<ol>
+  <li><a href="#wat">Wat is het</a></li>
+  <li><a href="#nodig">Wat je nodig hebt</a></li>
+  <li><a href="#snel">Op de SD-kaart zetten</a></li>
+  <li><a href="#aansluiten">Aansluiten en starten</a></li>
+  <li><a href="#eerste">De eerste klank</a></li>
+  <li><a href="#bouwen">Zelf bouwen (het recept)</a></li>
+  <li><a href="#pc">Op de computer (32 en 64 bit)</a></li>
+  <li><a href="#pcstick">De KlankOS-stick voor pc's en laptops</a></li>
+  <li><a href="#cpp">Eigen C++ klanken</a></li>
+  <li><a href="#camera">Camera en stereo</a></li>
+  <li><a href="#problemen">Problemen oplossen</a></li>
+  <li><a href="#binnenkant">Hoe het van binnen werkt</a></li>
+</ol>
+</nav>
+
+<h2 id="wat"><span class="nr">1</span>Wat is het</h2>
+<p>KlankOS draait <em>bare metal</em>: zonder Linux eronder. De Pi start in een paar seconden direct in een teksteditor. Daarin schrijf je C++-statements die 48&nbsp;000 keer per seconde worden uitgevoerd; elke keer reken je één sample uit. Met <kbd>F5</kbd> klinkt het, en wijzigingen gaan live in zonder klik of tel te missen.</p>
+<pre><span class="k">static float</span> noten[] = {<span class="n">48</span>, <span class="n">55</span>, <span class="n">58</span>, <span class="n">60</span>};
+<span class="k">float</span> tel = <span class="f">metro</span>(<span class="n">240</span>);
+out = <span class="n">0.3</span> * <span class="f">saw</span>(<span class="f">mtof</span>(noten[<span class="f">counter</span>(tel)])) * <span class="f">env</span>(tel, <span class="n">0.005</span>, <span class="n">0.2</span>);
+out += <span class="n">0.2</span> * <span class="f">verb</span>(out);      <span class="c">// galm</span></pre>
+<p>Er zijn twee manieren om C++ te gebruiken:</p>
+<div class="cards">
+  <div class="card"><b>Live, op de Pi</b><span>Een C++-subset die direct klinkt: variabelen, <code>static</code>, <code>const</code>, arrays, functies, <code>if</code>/<code>for</code>/<code>while</code>, en een bibliotheek met oscillatoren, filters, effecten, camera en muis.</span></div>
+  <div class="card"><b>Echt gecompileerd, op de pc</b><span>Volledige C++ in <code>mijn-klanken/mijn_klanken.cpp</code>, met <code>g++</code> in het systeem gebakken. Je functies zijn daarna gewone woorden in de live taal.</span></div>
+</div>
+<p>Een bare-metal systeem kan zelf geen <code>g++</code> draaien; daarom compileer je echte C++ op je computer en speel je live op de Pi.</p>
+<p>KlankOS draait ook op <b>gewone computers, 32 en 64 bit</b>: als programma op Linux, Windows en macOS (<a href="#pc">hoofdstuk 7</a>), en als <b>KlankOS-stick</b> waar een pc of laptop rechtstreeks van opstart, oude BIOS of UEFI, 32 of 64 bit (<a href="#pcstick">hoofdstuk 8</a>). Er is ook een stick die op een pc &eacute;n op de Pi&nbsp;400 start.</p>
+
+<h2 id="nodig"><span class="nr">2</span>Wat je nodig hebt</h2>
+<table>
+  <tr><th>Onderdeel</th><th>Opmerking</th></tr>
+  <tr><td>Raspberry Pi 400</td><td>Toetsenbord en computer in één. KlankOS draait op de BCM2711-chip (4 kernen, Cortex-A72). Een Raspberry Pi 4 Model B met een USB-toetsenbord werkt ook.</td></tr>
+  <tr><td>micro-SD-kaart <b>of</b> USB-stick</td><td>Elke kaart of stick vanaf 64&nbsp;MB. KlankOS start van allebei, en kan zichzelf van de een naar de ander kopi&euml;ren (<a href="#usb">USB-stick en installeren</a>).</td></tr>
+  <tr><td>HDMI-scherm of tv <b>met luidsprekers</b></td><td>Via de micro-HDMI-poort <b>HDMI&nbsp;0</b>, met een kabel of verloopje micro-HDMI naar HDMI. Het geluid gaat alleen via HDMI. Een HDMI-audio-extractor naar een versterker werkt ook.</td></tr>
+  <tr><td>USB-muis</td><td>Zit bij de Pi 400-kit; elke gewone USB-muis werkt.</td></tr>
+  <tr><td>USB-camera (UVC)</td><td>Optioneel. Elke gewone webcam, of een stereocamera met twee lenzen. Zie <a href="#camera">Camera en stereo</a>.</td></tr>
+  <tr><td>Officiële voeding, USB-C, 5,1&nbsp;V / 3&nbsp;A</td><td>Een zwakkere voeding geeft vreemde fouten, vooral met een camera.</td></tr>
+</table>
+
+<h2 id="snel"><span class="nr">3</span>Op een SD-kaart of USB-stick zetten</h2>
+<p>Het bestand <code>klankos.img</code> is een compleet opstartmedium van 64&nbsp;MB: firmware, KlankOS, instellingen, 255 voorbeelden en 255 bytebeats. Hetzelfde image werkt op een SD-kaart <b>en</b> op een USB-stick; hieronder staat "kaart", maar een stick gaat precies zo.</p>
+<div class="os" role="group" aria-label="Kies je systeem">
+  <button type="button" data-os="imager" aria-pressed="true">Raspberry Pi Imager</button>
+  <button type="button" data-os="linux" aria-pressed="false">Linux</button>
+  <button type="button" data-os="mac" aria-pressed="false">macOS</button>
+</div>
+<div class="ospane" data-pane="imager">
+<ol class="steps">
+  <li>Installeer <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a> (Windows, macOS, Linux). <i>balenaEtcher</i> werkt op dezelfde manier.</li>
+  <li>Kies bij het besturingssysteem helemaal onderaan <b>Use custom</b> en selecteer <code>klankos.img</code>.</li>
+  <li>Kies je SD-kaart en schrijf. Eventuele vragen over instellingen (wifi, gebruiker) mag je overslaan: KlankOS gebruikt ze niet.</li>
+</ol>
+</div>
+<div class="ospane" data-pane="linux" hidden>
+<p>Zoek eerst de naam van de kaart met <code>lsblk</code> (bijvoorbeeld <code>/dev/sdb</code> of <code>/dev/mmcblk0</code>). Let goed op: de verkeerde schijf wordt gewist.</p>
+<pre>sudo dd if=klankos.img of=/dev/sdX bs=4M conv=fsync status=progress
+sync</pre>
+</div>
+<div class="ospane" data-pane="mac" hidden>
+<p>Zoek de kaart met <code>diskutil list</code> (bijvoorbeeld <code>/dev/disk4</code>).</p>
+<pre>diskutil unmountDisk /dev/disk4
+sudo dd if=klankos.img of=/dev/rdisk4 bs=4m
+diskutil eject /dev/disk4</pre>
+</div>
+<div class="note"><b>Zonder image-programma kan het ook.</b> Formatteer de kaart als FAT32 en kopieer de bestanden erop: <code>start4.elf</code>, <code>fixup4.dat</code>, <code>bcm2711-rpi-400.dtb</code> (uit de <a href="https://github.com/raspberrypi/firmware/tree/master/boot">Raspberry Pi firmware</a>), <code>kernel7l.img</code>, <code>armstub7-rpi4.bin</code>, <code>config.txt</code>, <code>cmdline.txt</code> en de mappen <code>voorbeelden/</code> en <code>klanken/</code>.</div>
+
+<h3>Bestanden op de kaart</h3>
+<table>
+  <tr><th>Bestand</th><th>Wat het doet</th></tr>
+  <tr><td><code>kernel7l.img</code></td><td>KlankOS zelf (32 bit). Na zelf bouwen vervang je alleen dit bestand.</td></tr>
+  <tr><td><code>armstub7-rpi4.bin</code></td><td>Kleine opstartcode van Circle voor de Pi 4 en 400.</td></tr>
+  <tr><td><code>config.txt</code></td><td>Firmware-instellingen: 32-bit modus, beeld op beide HDMI-poorten (<code>max_framebuffers=2</code>), en <code>hdmi_drive=2</code> zodat HDMI altijd geluid meestuurt.</td></tr>
+  <tr><td><code>cmdline.txt</code></td><td>Schermgrootte (<code>width=1280 height=720</code>) en toetsenbordindeling (<code>keymap=US</code>; ook <code>UK</code>, <code>DE</code>, <code>FR</code>, <code>ES</code>, <code>IT</code>).</td></tr>
+  <tr><td><code>voorbeelden/</code></td><td>255 voorbeeldprogramma's (<code>.kc</code>-tekstbestanden) en <code>INHOUD.txt</code> met de lijst.</td></tr>
+  <tr><td><code>bytebeat/</code></td><td>255 bytebeat-programma's in 15 families, met <code>INHOUD.txt</code>; ze luisteren naar draaiknop 1 en 2.</td></tr>
+  <tr><td><code>techno/</code></td><td>255 minimal-techno-programma's (gebouwd op voorbeeld 242) in 15 families, met <code>INHOUD.txt</code>; ze luisteren naar vier draaiknoppen.</td></tr>
+  <tr><td><code>gitaar/</code></td><td>255 programma's voor de Guitar Hero-gitaar, met <code>INHOUD.txt</code>.</td></tr>
+  <tr><td><code>pico-gitaar/</code></td><td>De firmware voor de Pico die de gitaar aansluit (CircuitPython), met <code>LEESMIJ.txt</code>.</td></tr>
+  <tr><td><code>sonicpi/</code></td><td>Sonic Pi-code (<code>.rb</code>): 40 voorbeelden, en plek voor je eigen Sonic Pi-bestanden. Ze worden omgezet als je ze opent (zie <a href="#sonicpi">Sonic Pi-code omzetten</a>).</td></tr>
+  <tr><td><code>tunnel/</code>, <code>vijf/</code>, <code>ambient/</code></td><td>Elk 512 stukken die bij de achtergronden horen (<kbd>F10</kbd>): de tunnelvelden en <i>vijf</i> zetten zelf de tunnel aan, de ambient-drones het leven. Ze gebruiken de 64 drumalgoritmes (<code>drum()</code>, <kbd>Ctrl</kbd>+<kbd>B</kbd> kiest live een ander) en <code>fft()</code>. Met <code>INHOUD.txt</code>.</td></tr>
+  <tr><td><code>firmware/</code></td><td>Firmware voor de wifi-chip van de Pi 400 (Cypress/Synaptics, zie <code>LICENTIE.txt</code>). De <a href="#wifi">wifi-matrix</a> luistert hiermee naar de netwerken om de computer heen; KlankOS verbindt nergens mee. <code>wifi=0</code> in <code>cmdline.txt</code> zet de chip nooit aan.</td></tr>
+  <tr><td><code>klanken/</code></td><td>Je eigen werk. <code>laatste.kc</code> wordt bij elke <kbd>F5</kbd> bewaard. <code>start.kc</code> gaat <b>direct spelen bij het aanzetten</b>: handig voor installaties zonder toetsenbord.</td></tr>
+</table>
+
+<h2 id="aansluiten"><span class="nr">4</span>Aansluiten en starten</h2>
+<ol class="steps">
+  <li>Steek de SD-kaart in de sleuf aan de achterkant van de Pi 400.</li>
+  <li>Sluit het scherm aan op <b>HDMI&nbsp;0</b>: de micro-HDMI-poort direct naast de USB-C-voeding. Het beeld komt op beide poorten, maar het <b>geluid alleen via HDMI&nbsp;0</b>. Zet het scherm aan, met het geluid open.</li>
+  <li>Steek de muis in een USB-poort, en de camera in een van de blauwe USB&nbsp;3-poorten. Apparaten mogen ook later worden ingeplugd.</li>
+  <li>Sluit de voeding aan. Na een paar seconden staat de editor op het scherm.</li>
+</ol>
+
+<h3 id="usb">Starten van een USB-stick, en installeren in de Pi (F11)</h3>
+<p>De Pi 400 probeert bij het aanzetten eerst de SD-kaart en daarna USB (de standaard opstartvolgorde <code>BOOT_ORDER=0xf41</code>). Zet het image dus op een USB-stick, haal de SD-kaart eruit (of laat een <b>lege</b> kaart zitten) en steek de stick in een USB-poort: KlankOS start van de stick, met alles erop.</p>
+<p>Vanuit KlankOS zet je ditzelfde systeem op het andere medium, zonder pc:</p>
+<ol class="steps">
+  <li>Druk op <kbd>F11</kbd> (of <kbd>Ctrl</kbd>+<kbd>U</kbd>). Bovenaan staat waarvan KlankOS gestart is, en een lijst van alles waar het heen kan: de <b>SD-kaart</b> en elke <b>extra USB-stick</b> (de stick waar KlankOS zelf van draait staat er niet bij). Kies met de cijfertoetsen <kbd>1</kbd>, <kbd>2</kbd>, ... Zit de kaart of stick er nog niet in: steek hem erin, wacht een paar seconden en druk op <kbd>R</kbd>.</li>
+  <li>Typ <code>ja</code> en druk op <kbd>Enter</kbd>. Het hele image (64&nbsp;MB, met je eigen klanken in <code>klanken/</code>) wordt blok voor blok gekopieerd, en elk blok wordt teruggelezen en gecontroleerd. Het geluid en het scherm lopen door; trek niets uit tot er <b>Klaar</b> staat.</li>
+  <li>Van USB naar SD: zet de Pi uit, haal de USB-stick eruit en zet hem weer aan. KlankOS start nu van de SD-kaart.</li>
+</ol>
+<div class="warn"><b>Let op.</b> Alles wat op het doel stond, wordt gewist. De kopie is precies 64&nbsp;MB, ook op een grotere kaart; de rest van de kaart blijft ongebruikt. Start de Pi van USB terwijl er een kaart met een ander systeem in zit (bijvoorbeeld Raspberry Pi OS), dan start dat andere systeem: haal de kaart er dan uit, start van de stick en steek de kaart erin als KlankOS draait (daarna <kbd>R</kbd> in het <kbd>F11</kbd>-scherm).</div>
+
+<h2 id="eerste"><span class="nr">5</span>De eerste klank</h2>
+<p>Bij de eerste start staat er een welkomstprogramma klaar. Druk op <kbd>F5</kbd>: je hoort twee zaagtanden door een filter. Beweeg de muis om toonhoogte en klankkleur te veranderen.</p>
+<table>
+  <tr><th>Toets</th><th>Wat</th></tr>
+  <tr><td><kbd>F5</kbd> of <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>programma starten of live bijwerken</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>stil</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>het getal onder de cursor ophogen of verlagen, en het klinkt meteen (het cijfer onder de cursor bepaalt de stapgrootte)</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>hulp; op een woord zoals <code>osc</code> krijg je de uitleg van dat woord</td></tr>
+  <tr><td><kbd>F2</kbd> / <kbd>F3</kbd> / <kbd>F4</kbd></td><td>opslaan (een voorbeeld, bytebeat of techno als kopie in <code>klanken/</code>) / openen (typ een nummer of woord om te zoeken) / volgende in dezelfde map</td></tr>
+  <tr><td><kbd>F6</kbd>, <kbd>F7</kbd>/<kbd>F8</kbd>, <kbd>F9</kbd></td><td>camerabeeld groot, volume, systeemberichten</td></tr>
+  <tr><td><kbd>F11</kbd> of <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>installeren: dit systeem op het andere medium zetten (USB-stick &harr; SD-kaart), zie <a href="#usb">hierboven</a></td></tr>
+  <tr><td><kbd>F12</kbd> of <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>FM-zender: het geluid ook op een gewone FM-radio, zie <a href="#fm">FM-zender</a></td></tr>
+  <tr><td><kbd>F10</kbd> of <kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>de achtergrond wisselen: <b>leven</b> (Conway's game of life, gezaaid door het geluid; <code>lifeBorn</code>, <code>lifeStay</code>, <code>lifeColor</code>, <code>lifeSeed</code>), <b>spectrum</b> (balken, laag links, hoog rechts), <b>tunnel</b> (vijf dimensies uit het geluid of uit <code>tunnelZoom</code>, <code>tunnelSpin</code>, <code>tunnelColor</code>, <code>tunnelSpeed</code>, <code>tunnelWarp</code>), <b>ruimte</b> (een 3D-wereld die een benadering van de code is: elke regel ligt over een weg, regels met waarden zijn torens, arrays rijen blokken, functies poorten; de camera vliegt er vanzelf heen en weer door, of zoals het programma zegt met <code>flyLine</code>, <code>flySpeed</code>, <code>flyHeight</code>, <code>flyTurn</code>, <code>flySide</code>; ligt de regel achter de camera, dan draait hij om), <b>matrix</b> (achter elke regel een tijdlijn, rechts is nu), <b>stralen</b> en <b>niets</b>. Bij de stralen is elke regel</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>ritme: een ander van de 64 drumalgoritmes voor <code>drum()</code> (na 64 weer dat van het programma)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>de <a href="#chatbot">chatbot</a>: zeg in gewone woorden wat je wilt horen, hij schrijft de code</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>schermen wisselen: de editor en de <a href="#qr">QR-code</a> ruilen van HDMI-poort</td></tr>
+  <tr><td></td><td>Elke regel die iets uitrekent is een gekleurde straal vanuit het midden; het midden is nu, verder naar buiten is langer geleden (de rand ongeveer 8 seconden), licht is hoog en donker laag. Aan het eind van de straal staat het regelnummer, en het regelnummer links van de code heeft dezelfde kleur. Achter elk getal van een array ligt een tegel; het getal dat nu klinkt licht op</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd>, <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>ongedaan maken / opnieuw, regel wissen</td></tr>
+</table>
+<p>Een fout? De regel kleurt rood en onderaan staat wat er mis is. Het vorige programma blijft ondertussen gewoon spelen. Rechts zie je het camerabeeld, de waarden van camera en muis, het geluidsniveau, de rekenbelasting van de Pi en een oscilloscoop.</p>
+<h3>255 voorbeelden</h3>
+<p>Druk op <kbd>F3</kbd> en typ een nummer (<code>191</code>) of een woord (<code>bytebeat</code>, <code>camera</code>, <code>fm</code>). Elk voorbeeld begint met uitleg en een regel <i>Probeer:</i> met iets om te veranderen. Wat je aanpast en met <kbd>F2</kbd> opslaat, komt in <code>klanken/</code>; het origineel blijft staan.</p>
+<table>
+  <tr><th>Nummers</th><th>Thema</th></tr>
+  <tr><td>001 – 024</td><td>Basis: golfvormen, zweving, vibrato, envelopes, stereo, boventonen</td></tr>
+  <tr><td>025 – 036</td><td>C++ leren: <code>static</code>, arrays, functies, <code>for</code>, <code>if</code>, <code>?:</code>, <code>while</code>, een eigen echo</td></tr>
+  <tr><td>037 – 073</td><td>Synthese: FM, orgels, pads, golfvouwen, snaren, zingende klinkers, wind, zee, regen, vuur</td></tr>
+  <tr><td>074 – 122</td><td>Ritme: arpeggio's in 14 toonladders, drumpatronen, euclidische ritmes, polyritmes, zuurbas, baslijnen</td></tr>
+  <tr><td>123 – 162</td><td>Bytebeat: 40 formules</td></tr>
+  <tr><td>163 – 190</td><td>Effecten: echo, galm, chorus, flanger, kamfilter, vervorming, bitcrusher, korrels, Shepard-toon</td></tr>
+  <tr><td>191 – 215</td><td>Camera: helderheid, beweging, het beeld als golfvorm of als sequencer</td></tr>
+  <tr><td>216 – 228</td><td>Stereocamera: diepte als theremin, filter, tempo, ruimte</td></tr>
+  <tr><td>229 – 240</td><td>Muisinstrumenten: klavier, xy-pad, drumpad, golfvorm tekenen, krassen</td></tr>
+  <tr><td>241 – 255</td><td>Composities en de eigen C++-functies</td></tr>
+</table>
+
+<h3>255 bytebeats</h3>
+<p>In de map <code>bytebeat/</code> staan nog eens 255 programma's: muziek uit een formule met gehele getallen. <code>bb</code> telt 8000 keer per seconde; de laatste 8 bits van de formule zijn het geluid. Zoek met <kbd>F3</kbd> op <code>bytebeat/</code>, een nummer of een familienaam (<code>glitch</code>, <code>akkoord</code>). Elke formule is op de pc gemeten: hij klinkt, verandert in de tijd, kost weinig rekentijd en klinkt anders dan de andere 254 (en de 40 in <code>voorbeelden/</code>).</p>
+<table>
+  <tr><th>Nummers</th><th>Familie</th></tr>
+  <tr><td>001 – 017</td><td>klassiek: <code>bb</code> maal een bitpatroon uit <code>bb</code> zelf</td></tr>
+  <tr><td>018 – 034</td><td>melodie: de bits van een getal kiezen de toonhoogtes</td></tr>
+  <tr><td>035 – 051</td><td>xor-weefsel: twee bitpatronen met <code>^</code> door elkaar</td></tr>
+  <tr><td>052 – 068</td><td>sierpinski: <code>bb &amp; bb &gt;&gt; n</code>, zelfgelijkende patronen</td></tr>
+  <tr><td>069 – 085</td><td>twee stemmen: laag en hoog, samen met <code>|</code></td></tr>
+  <tr><td>086 – 102</td><td>ritme: <code>~bb &gt;&gt; n</code> laat tonen uitsterven als trommels</td></tr>
+  <tr><td>103 – 119</td><td>notenreeks: een array met toonhoogtes, te zien in de matrix</td></tr>
+  <tr><td>120 – 136</td><td>muis: de muis kiest de schuiven in de formule</td></tr>
+  <tr><td>137 – 153</td><td>camera: helderheid en beweging sturen de formule</td></tr>
+  <tr><td>154 – 170</td><td>stereo: links en rechts een iets andere formule</td></tr>
+  <tr><td>171 – 187</td><td>snelheid: tellen met 5512 tot 44100 per seconde</td></tr>
+  <tr><td>188 – 204</td><td>akkoord: drie zaagtanden, de grondtoon uit een array</td></tr>
+  <tr><td>205 – 221</td><td>modulo: <code>bb % lengte</code>, glijdende zaagtanden</td></tr>
+  <tr><td>222 – 238</td><td>drone: lage tonen die langzaam van kleur veranderen</td></tr>
+  <tr><td>239 – 255</td><td>glitch: ruis uit <code>bb * bb</code>, aan en uit gezet door bits</td></tr>
+</table>
+
+<p>Alle bytebeats luisteren naar twee <a href="#draaiknoppen">draaiknoppen</a>: <b>draaiknop&nbsp;1</b> maakt sneller of langzamer (toon en tempo samen), <b>knop&nbsp;1</b> springt terug naar het begin, <b>draaiknop&nbsp;2</b> draait de bits van het geluid (een andere klankkleur, hetzelfde ritme). Zonder te draaien klinken ze precies als voorheen.</p>
+
+<h3 id="techno">255 minimal techno</h3>
+<p>In de map <code>techno/</code> staan 255 programma's, allemaal gebouwd op voorbeeld 242 (MINIMAL TECHNO): een kick, een hihat en een baslijn door een filter, met echo. Ze luisteren naar vier <a href="#draaiknoppen">draaiknoppen</a>:</p>
+<table>
+  <tr><th>Draaien</th><th>Indrukken</th></tr>
+  <tr><td>draaiknop 1: tempo (2 bpm per klik)</td><td>knop 1: break, zolang je drukt geen kick</td></tr>
+  <tr><td>draaiknop 2: filter van de bas, open of dicht</td><td>knop 2: filter helemaal open</td></tr>
+  <tr><td>draaiknop 3: de bas schuift door zijn patroon</td><td>knop 3: hihat-roffel</td></tr>
+  <tr><td>draaiknop 4: hoeveel echo</td><td>knop 4: echo vasthouden</td></tr>
+</table>
+<table>
+  <tr><th>Nummers</th><th>Familie</th></tr>
+  <tr><td>001 – 017</td><td>klassiek: zoals 242, bas van 8 stappen</td></tr>
+  <tr><td>018 – 034</td><td>acid: zaagtand met veel resonantie en accenten</td></tr>
+  <tr><td>035 – 051</td><td>dub: akkoordstoten in een lange echo</td></tr>
+  <tr><td>052 – 068</td><td>hypnotisch: lange baslijn, heel traag filter</td></tr>
+  <tr><td>069 – 085</td><td>percussief: euclidische tokken</td></tr>
+  <tr><td>086 – 102</td><td>donker: frygisch, laag, lange kick</td></tr>
+  <tr><td>103 – 119</td><td>minimaal: twee noten, veel stilte</td></tr>
+  <tr><td>120 – 136</td><td>polyritme: de bas telt 5, 6, 7, 9 of 11</td></tr>
+  <tr><td>137 – 153</td><td>rumble: een dreun tussen de kicks</td></tr>
+  <tr><td>154 – 170</td><td>tool: hihat op elke zestiende</td></tr>
+  <tr><td>171 – 187</td><td>detroit: warme akkoorden</td></tr>
+  <tr><td>188 – 204</td><td>glitch: minder bits, lagere samplefrequentie</td></tr>
+  <tr><td>205 – 221</td><td>ruimte: hihat en bas door een galm</td></tr>
+  <tr><td>222 – 238</td><td>shuffle: spookslagen, een wiegend ritme</td></tr>
+  <tr><td>239 – 255</td><td>clap: handklap op 2 en 4</td></tr>
+</table>
+<p><kbd>F4</kbd> gaat naar het volgende programma in dezelfde map, dus in <code>techno/</code> door alle techno heen. Pas je een programma aan en druk je op <kbd>F2</kbd>, dan komt jouw versie in <code>klanken/</code>; het origineel blijft staan.</p>
+
+<h3 id="draaiknoppen">Vier draaiknoppen op de GPIO</h3>
+<p>Draaiknoppen zoals de KY-040 (met een drukknop erin) komen op de 40-pins connector achterop de Pi&nbsp;400. Kern&nbsp;2 van de processor leest ze 5000 keer per seconde; dender van de contacten telt niet mee. In de taal heten ze <code>enc1</code>..<code>enc4</code> (een teller: een klik rechtsom +1, linksom &minus;1, begint bij 0) en <code>knop1</code>..<code>knop4</code> (1 zolang ingedrukt). Rechts in het paneel, onder MUIS, staan hun waarden; een <code>*</code> betekent ingedrukt. Je kunt ze in elk eigen programma gebruiken, bijvoorbeeld <code>out = 0.3 * osc(220 + 10 * enc1);</code></p>
+<div class="warn"><b>Eerst de Pi uitzetten</b> voordat je draden aansluit. De <b>+</b> van een KY-040 gaat aan 3,3&nbsp;V (pin&nbsp;1 of 17), <b>nooit aan 5&nbsp;V</b>.</div>
+<table>
+  <tr><th>Knop</th><th>CLK (A)</th><th>DT (B)</th><th>SW (drukknop)</th></tr>
+  <tr><td>draaiknop 1</td><td>pin 11 (GPIO 17)</td><td>pin 13 (GPIO 27)</td><td>pin 15 (GPIO 22)</td></tr>
+  <tr><td>draaiknop 2</td><td>pin 29 (GPIO 5)</td><td>pin 31 (GPIO 6)</td><td>pin 33 (GPIO 13)</td></tr>
+  <tr><td>draaiknop 3</td><td>pin 16 (GPIO 23)</td><td>pin 18 (GPIO 24)</td><td>pin 22 (GPIO 25)</td></tr>
+  <tr><td>draaiknop 4</td><td>pin 36 (GPIO 16)</td><td>pin 38 (GPIO 20)</td><td>pin 40 (GPIO 21)</td></tr>
+  <tr><td colspan="4">+ aan 3,3&nbsp;V (pin 1 of 17); GND aan pin 9, 14, 20, 25, 30, 34 of 39</td></tr>
+</table>
+<p>Alle pinnen krijgen een interne pull-up, dus ook losse draaiknoppen zonder printje werken (de middelste pin aan GND, de twee andere aan A en B; de drukknop tussen SW en GND). Telt een knop de verkeerde kant op, verwissel dan CLK en DT. Telt hij per klik maar elke tweede klik, zet dan <code>draaiknop=2</code> in <code>cmdline.txt</code> (knoppen met twee stappen per klik). Met <code>draaiknop=0</code> blijven de pinnen vrij. Pin&nbsp;7 (FM-zender) en pin&nbsp;8 (logboek) worden niet gebruikt.</p>
+
+<h3 id="gitaar">Guitar Hero-gitaar via een Raspberry Pi Pico</h3>
+<p>Een Wii Guitar Hero-gitaar kun je via een Raspberry Pi Pico op een USB-poort van de Pi&nbsp;400 aansluiten. De Pico leest de gitaar (I&sup2;C, zoals een Nunchuk) en is voor de Pi een gewoon <b>USB-MIDI-apparaat</b>; KlankOS herkent hem vanzelf. De firmware (CircuitPython) staat op de kaart in de map <code>pico-gitaar/</code>, met een <code>LEESMIJ.txt</code>. Omdat het gewone MIDI is, werkt de gitaar ook als MIDI-controller in muziekprogramma's op een computer.</p>
+<ol>
+  <li><b>CircuitPython op de Pico</b> (eenmalig): haal de <code>.UF2</code> (versie 8.2 of nieuwer) voor de Raspberry Pi Pico van <code>circuitpython.org/board/raspberry_pi_pico/</code>. Houd de knop BOOTSEL ingedrukt, steek de Pico in een computer, en sleep het bestand op de schijf <i>RPI-RP2</i>.</li>
+  <li><b>De firmware</b>: kopieer <code>code.py</code>, <code>gitaar.py</code> en <code>boot.py</code> uit <code>pico-gitaar/</code> naar de schijf <i>CIRCUITPY</i>. Daarna is de Pico bij het insteken alleen nog een MIDI-apparaat. Wil je de bestanden later bewerken, verbind dan GP22 (pin&nbsp;29) met GND (pin&nbsp;28) voor het insteken.</li>
+  <li><b>De gitaar aansluiten</b> (Pico niet in de USB): het makkelijkst met een "Wii nunchuk adapter", een printje waar de stekker van de gitaar in past.</li>
+</ol>
+<table>
+  <tr><th>Gitaar (Wii-stekker)</th><th>Pico</th></tr>
+  <tr><td>SDA (data)</td><td>GP4 (pin 6)</td></tr>
+  <tr><td>SCL (klok)</td><td>GP5 (pin 7)</td></tr>
+  <tr><td>3,3&nbsp;V</td><td>3V3(OUT) (pin 36) &mdash; <b>niet</b> VBUS of VSYS, dat is 5&nbsp;V</td></tr>
+  <tr><td>GND</td><td>GND (pin 38)</td></tr>
+</table>
+<p>Steek de Pico in de Pi&nbsp;400. Het lampje van de Pico brandt als hij de gitaar leest. Rechts in KlankOS, onder MUIS, staat dan <i>gitaar</i> met de frets die je indrukt (G&nbsp;R&nbsp;Y&nbsp;B&nbsp;O in hun kleur), het aantal aanslagen en de whammy.</p>
+<table>
+  <tr><th>Naam in de taal</th><th>Betekenis</th></tr>
+  <tr><td><code>fret</code></td><td>de hoogste ingedrukte fret: 1 groen, 2 rood, 3 geel, 4 blauw, 5 oranje, 0 geen</td></tr>
+  <tr><td><code>fret1</code> .. <code>fret5</code></td><td>elke fret apart: 1 zolang ingedrukt</td></tr>
+  <tr><td><code>frets</code></td><td>alle frets als getal: groen 1 + rood 2 + geel 4 + blauw 8 + oranje 16</td></tr>
+  <tr><td><code>strum</code></td><td>1 bij elke aanslag (omhoog of omlaag), &eacute;&eacute;n sample lang zoals <code>metro()</code>: een trigger voor <code>env()</code> en <code>pluck()</code></td></tr>
+  <tr><td><code>strums</code>, <code>strumop</code></td><td>het aantal aanslagen; 1 als de laatste omhoog was</td></tr>
+  <tr><td><code>whammy</code></td><td>de whammybar, 0 los .. 1 helemaal ingedrukt (de Pico kalibreert vanzelf)</td></tr>
+  <tr><td><code>stickX</code>, <code>stickY</code></td><td>het stickje, 0 .. 1 (0.5 is het midden)</td></tr>
+  <tr><td><code>gitplus</code>, <code>gitmin</code>, <code>touchbar</code></td><td>de + en &minus; knop; de touchbar op de hals (alleen World Tour-gitaren)</td></tr>
+  <tr><td><code>gitOK</code></td><td>1 als de gitaar is aangesloten</td></tr>
+</table>
+<p>Een eerste regel: <code>out = 0.4 * pluck(strum, mtof(48 + 2 * fret));</code>. De kantelsensor zit bij de Wii in de afstandsbediening, niet in de gitaar; die is er dus niet.</p>
+
+<h3 id="gitaar-voorbeelden">255 gitaarprogramma's</h3>
+<p>In de map <code>gitaar/</code> staan 255 programma's om mee te spelen en live mee te oefenen. Zonder gitaar spelen ze zichzelf (een demo); zodra de gitaar er is, neem jij het over. Open ze met <kbd>F3</kbd> en typ <code>gitaar/</code>; <kbd>F4</kbd> gaat naar het volgende.</p>
+<table>
+  <tr><th>Nummers</th><th>Familie</th></tr>
+  <tr><td>001 – 017</td><td>powerakkoord: grondtoon, kwint en octaaf, vervormd; whammy buigt</td></tr>
+  <tr><td>018 – 034</td><td>pluk: een getokkelde snaar per fret; + en &minus; een octaaf</td></tr>
+  <tr><td>035 – 051</td><td>akkoord: vijf akkoorden, vier snaren kort na elkaar</td></tr>
+  <tr><td>052 – 068</td><td>arpeggio: houd een fret vast en het akkoord loopt</td></tr>
+  <tr><td>069 – 085</td><td>bas: synthbas, de whammy opent het filter</td></tr>
+  <tr><td>086 – 102</td><td>drums: elke fret een trommel, strum slaat</td></tr>
+  <tr><td>103 – 119</td><td>techno-jam: de beat van 242 loopt, jij speelt bas en stoten</td></tr>
+  <tr><td>120 – 136</td><td>bytebeat: de fret kiest de formule</td></tr>
+  <tr><td>137 – 153</td><td>drone: glijdende zaagtanden, whammy = filter</td></tr>
+  <tr><td>154 – 170</td><td>lead: solo's, vibrato met de whammy</td></tr>
+  <tr><td>171 – 187</td><td>opnemen: strum zet de fret in een rondlopende rij (zichtbaar in de matrix)</td></tr>
+  <tr><td>188 – 204</td><td>oefenen: speel de fret die in de matrix oplicht, op de tel; na 8 goed op rij klinkt een beloning</td></tr>
+  <tr><td>205 – 221</td><td>glitch: herhalen en stotteren met de whammy</td></tr>
+  <tr><td>222 – 238</td><td>ambient: aanzwellen zolang je een fret vasthoudt, met galm</td></tr>
+  <tr><td>239 – 255</td><td>fm: bel, hout en metaal; de whammy maakt het scherper</td></tr>
+</table>
+<p>Voor live spelen: zet de matrix aan (<kbd>F10</kbd>) om te zien welke regels meebewegen, en pas tijdens het spelen de getallen in de code aan met <kbd>Ctrl</kbd>+pijltjes. Begin bij de oefen-programma's met een laag tempo en maak <code>doel[]</code> langer als het goed gaat.</p>
+
+<h3 id="chatbot">De chatbot (Ctrl+P)</h3>
+<p>Druk <kbd>Ctrl</kbd>+<kbd>P</kbd>: onderin het scherm opent een gesprek. Typ in gewone woorden wat je wilt horen en druk <kbd>Enter</kbd>. De chatbot schrijft een KlankOS-programma in de editor, met uitleg in het commentaar, en het speelt meteen. Daarna stuur je bij, zin voor zin:</p>
+<table>
+  <tr><th>je typt</th><th>wat er gebeurt</th></tr>
+  <tr><td><code>donkere acid techno op 135 bpm met veel echo</code></td><td>kick, hihat en een zaagtand-bas door een filter met veel resonantie, 135 bpm, donker filter, veel echo</td></tr>
+  <tr><td><code>sneller</code>, <code>veel langzamer</code>, <code>120 bpm</code></td><td>het tempo</td></tr>
+  <tr><td><code>meer galm</code>, <code>zonder hihat</code>, <code>kick weg</code>, <code>met belletjes</code></td><td>effecten en stemmen erbij of eraf</td></tr>
+  <tr><td><code>in fis blues</code>, <code>c majeur</code>, <code>grondtoon 40</code></td><td>toonsoort en toonladder</td></tr>
+  <tr><td><code>zaagtand melodie</code>, <code>bas hoger</code>, <code>helderder</code>, <code>kort</code></td><td>de klank van een stem, octaven, het filter, de lengte van de tonen</td></tr>
+  <tr><td><code>vrolijk</code>, <code>duister</code>, <code>dromerig</code>, <code>rustig</code></td><td>een stemming: toonladder, tempo, filter en galm samen</td></tr>
+  <tr><td><code>muis op het filter</code>, <code>camera</code>, <code>draaiknoppen</code></td><td>de muis, camera of draaiknoppen sturen het filter, de galm, het tempo</td></tr>
+  <tr><td><code>samba</code>, <code>amen</code>, <code>ritme 46</code></td><td>een van de 64 drumritmes</td></tr>
+  <tr><td><code>anders</code>, <code>verras me</code>, <code>nieuw</code></td><td>een nieuwe variatie, iets willekeurigs, opnieuw beginnen</td></tr>
+  <tr><td><code>bytebeat</code>, <code>techno met bytebeat</code></td><td>een bytebeat-formule op <code>bb</code>, in de maat met het tempo</td></tr>
+  <tr><td><code>bassen</code>, <code>heel veel bassen</code>, <code>sub</code>, <code>reese</code>, <code>wobble</code></td><td>bassen onder de bas: sub, reese, wobble, FM en een bytebeat-bas</td></tr>
+  <tr><td><code>complexe compositie</code>, <code>opbouw</code>, <code>drop</code></td><td>8 delen van 8 maten (intro, opbouw, drop, break, opbouw, drop, hoogtepunt, uitloop) met een modulatie; de stemmen faden in en uit</td></tr>
+  <tr><td><code>welke muziek</code>, <code>zoek acid</code>, <code>speel 2</code>, <code>speel techno 18</code>, <code>open voorbeeld 242</code>, <code>tunnel zuur amen</code>, <code>sonic pi compositie</code>, <code>speel ambient klok</code></td><td>alle muziek in de mappen (zo'n 2600 stukken): een overzicht, zoeken, en een stuk spelen</td></tr>
+  <tr><td><code>sneller</code>, <code>twee keer zo snel</code>, <code>3 hoger</code>, <code>octaaf lager</code>, <code>meer galm</code>, <code>donkerder</code>, <code>muis</code>, <code>anders</code> (bij een stuk uit de map)</td><td>het stuk veranderen: tempo en toonhoogte waar ze in de code staan, effecten en filter aan het eind; <code>anders</code> kiest een ander stuk uit dezelfde familie. F2 bewaart een kopie in <code>klanken/</code></td></tr>
+  <tr><td><code>vlieg heen en weer</code>, <code>zigzag</code>, <code>achteruit</code></td><td>de 3D-vlucht heen en terug langs de stemmen, slingerend over de weg, of de route andersom (<code>flySide</code>)</td></tr>
+  <tr><td><code>3d</code>, <code>vlieg naar de bas</code>, <code>vlieg sneller</code>, <code>kijk naar rechts</code></td><td>de achtergrond wordt de 3D-wereld en de code stuurt de camera langs de regels van de stemmen</td></tr>
+  <tr><td><code>uitleg</code>, <code>help</code>, <code>stop</code></td><td>wat de code doet, alle woorden die hij kent, stil</td></tr>
+</table>
+<p>Naast de basisstijlen kent hij <b>161 genres</b> uit de hele wereld, elk met een eigen tempo, toonladder, drumritme, klankkleur, baslijn en effecten. Typ <code>welke stijlen</code> voor de lijst. Een paar: gabber, frenchcore, hardstyle, psytrance, Detroit techno, dub techno, UK garage, amapiano, afro house, liquid drum and bass, neurofunk, breakcore, grime, UK drill, phonk, boom bap, G-funk, reggaeton, dancehall, ska, salsa, cumbia, tango, flamenco, samba, bossa nova, highlife, bhangra, raga, gamelan, taiko, klezmer, Balkan, Keltisch, polka, wals, blues, jazz, bebop, soul, gospel, rock, punk, metal, doom, djent, shoegaze, post-rock, krautrock, new wave, post-punk, italo disco, city pop, K-pop, hyperpop, vaporwave, trip hop, IDM, barok, impressionisme, minimal music, filmmuziek, slaapliedje en kerstmuziek. Combineer vrij: <code>langzame flamenco in d met veel galm</code>, <code>gabber met belletjes</code>. Woorden die ook een ritme of toonladder zijn (samba, blues, jazz) worden een genre als ze alleen staan, en blijven het ritme of de toonladder in <code>techno met samba ritme</code> of <code>house in blues</code>.</p>
+<p>Daarnaast kent hij 22 basisstijlen (techno, house, acid, trance, minimal, ambient, drone, drum and bass, jungle, hiphop, lofi, dub, chiptune, synthwave, industrial, disco, trap, dubstep, reggae, funk, breakbeat, bytebeat), 13 stemmen (kick, snare, hihat, percussie, bas, melodie, akkoorden, arpeggio, drone, belletjes, tokkel, ruis, bytebeat) en vijf extra bassen, vier effecten, zes klankkleuren en dertien toonladders; kleine tikfouten begrijpt hij ook. Naast de drums speelt hij hoogstens 6 stemmen tegelijk, zodat het nooit te zwaar wordt voor de Pi. De chatbot zit helemaal in KlankOS: geen internet, geen taalmodel; hij werkt dus op de Pi en op de computer precies hetzelfde.</p>
+<h4 id="synths">Synthesizers</h4>
+<p>De chatbot kent 150 synthesizers, instrumenten en klankmotoren, van de Theremin (1920) tot de Eurorack-modules van nu. Elke synth komt als <b>functie</b> in de code, bijvoorbeeld <code>float minimoog_bas (float gate, float hz, float hel)</code>, met bovenin zijn knoppen als getallen: <code>const float aanzet = 0.003;</code>, <code>const float reso = 1.4;</code>. Zet de cursor op zo'n getal en druk <kbd>Ctrl</kbd>+pijl om eraan te draaien terwijl het speelt. Het zijn benaderingen in een paar regels code: de oscillatoren, het typische filter en de envelope van het origineel, niet de echte schakeling.</p>
+<table>
+<tr><th>Zo vraag je het</th><th>Wat er gebeurt</th></tr>
+<tr><td><code>bas als een minimoog</code>, <code>minimoog bas</code>, <code>juno akkoorden</code>, <code>lead met een dx7</code>, <code>juno 106 voor de akkoorden</code></td><td>die stem speelt op die synth</td></tr>
+<tr><td><code>303</code>, <code>prophet 5</code>, <code>hammond</code></td><td>alleen de naam: de stem waar hij om bekend staat (TB-303 op de bas, Prophet op de akkoorden, ...); als eerste vraag met een passende stijl (303: acid)</td></tr>
+<tr><td><code>overal een juno</code></td><td>alle melodische stemmen op die synth</td></tr>
+<tr><td><code>langere aanzet</code>, <code>korter uitklinken</code>, <code>langer verval</code></td><td>de envelope (attack, release, decay)</td></tr>
+<tr><td><code>meer chorus</code>, <code>glijden</code>, <code>vibrato</code>, <code>snellere lfo</code>, <code>pwm</code>, <code>meer fm</code>, <code>meer filterenvelope</code>, <code>suboscillator</code>, <code>wavefolder</code>, <code>ringmodulatie</code>, <code>meer detune</code>, <code>ruisoscillator</code></td><td>aan de knoppen draaien; <code>zonder chorus</code> zet hem uit. Met <code>op de akkoorden</code> kies je de stem, anders is het de synth die je het laatst noemde.</td></tr>
+<tr><td><code>zonder dx7</code>, <code>zaagtand bas</code>, <code>geen synths</code></td><td>weer de gewone klank</td></tr>
+<tr><td><code>welke synths</code></td><td>de hele lijst</td></tr>
+</table>
+<p>Veel synths tegelijk worden vanzelf lichter (eerst zonder hun extra's, dan akkoorden met twee tonen, dan arpeggio en belletjes gewoon), zodat het op de Pi blijft passen; bovenin de code staat dan waarom.</p>
+<table>
+<tr><th>Soort</th><th>Synthesizers</th></tr>
+<tr><td>analoog, monofoon</td><td><b>Minimoog Model D</b> (Moog, 1970: drie oscillatoren, het 24 dB-ladderfilter, glijden); <b>Roland TB-303 Bass Line</b> (1981: een oscillator, het piepende diodefilter, accent en slide (acid)); <b>Roland SH-101</b> (1982: zaag, blok en een suboscillator door een 24 dB-filter; de draagbare); <b>Korg MS-20</b> (1978: een hoog- en een laagdoorlaatfilter die gaan schreeuwen); <b>ARP Odyssey</b> (1972: twee oscillatoren, sync-achtige boventonen, het felle ARP-filter); <b>ARP 2600</b> (1971: halfmodulair met ringmodulator, de stem van R2-D2); <b>Sequential Pro-One</b> (1981: de monofone broer van de Prophet-5); <b>Moog Taurus</b> (1976: baspedalen, diep en rond (Genesis, Rush)); <b>Moog Sub 37</b> (2014: twee oscillatoren, een sub en de multidrive); <b>Arturia MiniBrute</b> (2012: Steiner-Parker-filter, metalizer en ultrasaw); <b>EDP Wasp</b> (1978: goedkoop, half digitaal, vuil en vrolijk); <b>Korg Mono/Poly</b> (1981: vier oscillatoren tegelijk, heel dik); <b>Oberheim SEM</b> (1974: het 12 dB-filter met de bandpass-kleur); <b>Novation Bass Station II</b> (2013: acid en dikke bassen, een filter met overdrive); <b>Moog Mother-32 / Grandmother</b> (2015: semi-modulair, het ladderfilter met een sequencer); <b>Korg Volca Bass</b> (2013: klein doosje: drie oscillatoren door een rauw filter); <b>Roland TR-808 als bas</b> (1980: de lange, zakkende basdrum als bastoon (trap))</td></tr>
+<tr><td>analoog, polyfoon</td><td><b>Sequential Prophet-5</b> (1978: vijf stemmen, poly-mod, het klassieke 80s-geluid); <b>Sequential Prophet-6 / OB-6</b> (2015: modern analoog, vet en ruim, met de oude filters); <b>Roland Jupiter-8</b> (1981: twee oscillatoren per stem, gelaagd en rijk); <b>Roland Juno-106</b> (1984: een DCO met pulsbreedte en sub, en het beroemde chorus); <b>Oberheim OB-Xa</b> (1980: brede koperachtige akkoorden (Jump van Van Halen)); <b>Yamaha CS-80</b> (1977: Vangelis en Blade Runner: trage aanzet, vibrato, enorm); <b>Korg Polysix</b> (1981: warm, met het ensemble-effect); <b>Moog Memorymoog / Polymoog</b> (1982: drie oscillatoren per stem, het ladderfilter in akkoorden); <b>ARP Solina String Ensemble</b> (1974: strijkersmachine met ensemble-zweving); <b>Mellotron</b> (1963: bandjes met echte strijkers en fluiten, licht wiebelend); <b>Korg minilogue</b> (2016: vier stemmen, twee oscillatoren, ringmod en sync); <b>Hammond Novachord</b> (1939: de eerste polyfone synthesizer, met 163 buizen); <b>Roland VP-330 (vocoderkoor)</b> (1979: robotkoor: zaagtanden door formantfilters)</td></tr>
+<tr><td>digitaal en FM</td><td><b>Yamaha DX7</b> (1983: FM-synthese, de elektrische piano en de bellen van de jaren 80); <b>Yamaha TX81Z (Lately Bass)</b> (1987: de FM-bas van de house-muziek); <b>Sega Mega Drive (YM2612)</b> (1988: 4-operator FM, scherp en metalig); <b>AdLib / Sound Blaster (OPL2)</b> (1987: 2-operator FM, de pc-spellen van de jaren 90); <b>Casio CZ-101</b> (1984: fasevervorming, bijna-analoge klanken uit een chip); <b>Roland D-50</b> (1987: LA-synthese: een korte aanslag plus een zwevend vlak (Fantasia)); <b>Korg M1</b> (1988: de house-piano en het house-orgel); <b>Korg Wavestation</b> (1990: vectorsynthese: golfvormen die langzaam in elkaar overgaan); <b>PPG Wave / Waldorf</b> (1981: wavetables, glazig en digitaal); <b>Roland JP-8000 (supersaw)</b> (1996: de supersaw: vijf zaagtanden, het trance-geluid); <b>Access Virus</b> (1997: virtueel analoog, hypersaw en snelle bassen); <b>Nord Lead</b> (1995: virtueel analoog in een rode kast, scherp en vet); <b>Roland Alpha Juno (hoover)</b> (1985: het Mentasm-geluid uit de rave: pwm-zaag, chorus en glijden); <b>Korg microKORG</b> (2002: de kleine virtueel-analoge synth met de vocoder-microfoon); <b>New England Digital Synclavier</b> (1977: additief en FM, glasheldere klokken); <b>Fairlight CMI</b> (1979: de eerste sampler: 8-bit korrel en de orchestra hit); <b>Kawai K5</b> (1987: additieve synthese: een toon opgebouwd uit boventonen); <b>E-mu Emulator II</b> (1984: sampler met warme 12-bit-korrel); <b>Ensoniq Mirage / ESQ-1</b> (1985: 8-bit golfvormen met een analoog filter); <b>Roland JD-800</b> (1991: heldere digitale pads met veel schuifjes)</td></tr>
+<tr><td>chips en computers</td><td><b>Commodore 64 (SID-chip)</b> (1982: pulsbreedte, ringmodulatie en het filter van de SID); <b>Nintendo NES (2A03)</b> (1983: blokgolven van 12,5, 25 en 50 procent, een driehoek en ruis); <b>Atari (POKEY en TIA)</b> (1979: rauwe, licht valse blokgolven); <b>AY-3-8910 / YM2149 (ZX Spectrum, MSX, Atari ST)</b> (1978: drie blokgolven, snelle arpeggio&#x27;s); <b>Commodore Amiga (Paula)</b> (1985: 8-bit samples, de tracker-klank); <b>Sega Master System / BBC Micro (SN76489)</b> (1980: drie blokgolven en een ruiskanaal); <b>Texas Instruments Speak &amp; Spell</b> (1978: pratend speelgoed, een brommende LPC-stem); <b>Casio VL-Tone (VL-1)</b> (1979: rekenmachine met synth (Da Da Da van Trio))</td></tr>
+<tr><td>orgels en toetsen</td><td><b>Hammond B3 met Leslie</b> (1955: drawbars (sinussen op boventonen) en de draaiende luidspreker); <b>Farfisa / Vox Continental</b> (1964: het scherpe combo-orgel van de sixties); <b>Fender Rhodes</b> (1965: elektrische piano, zachte klokjes van metalen staafjes); <b>Wurlitzer 200A</b> (1960: elektrische piano met rietjes, rauwer dan de Rhodes); <b>Hohner Clavinet</b> (1964: funky getokkelde snaren (Superstition)); <b>Suzuki Omnichord</b> (1981: elektronische harp met een strum-plaat); <b>Dubreq Stylophone</b> (1967: zoemende blokgolf, bespeeld met een stift (Space Oddity))</td></tr>
+<tr><td>pioniers en vreemde</td><td><b>Theremin</b> (1920: zonder aanraken: een zingende sinus, glijden en vibrato); <b>Ondes Martenot</b> (1928: zingend, met een lint voor glijtonen); <b>Trautonium</b> (1930: subharmonischen (The Birds van Hitchcock)); <b>RCA Mark II</b> (1957: een synthesizer zo groot als een kamer, met ponsband); <b>Oramics (Daphne Oram)</b> (1957: golfvormen getekend op film); <b>EMS VCS3</b> (1969: ringmodulator, vreemd en kosmisch (Pink Floyd, Doctor Who)); <b>Moog Modular (System 55)</b> (1965: de kast vol kabels van Switched-On Bach); <b>Buchla Music Easel</b> (1973: west coast: complexe oscillator, wavefolder en low pass gate); <b>Serge Modular</b> (1974: wavefolders en vreemde envelopes)</td></tr>
+<tr><td>modern en modulair</td><td><b>Mutable Instruments Plaits</b> (2018: Eurorack-macro-oscillator, van FM tot snaar); <b>Make Noise 0-Coast</b> (2016: oost en west: driehoek, wavefolder en low pass gate); <b>Elektron Analog Four / Digitone</b> (2012: strakke sequencer-synths, analoog of FM); <b>Teenage Engineering OP-1</b> (2011: speels en digitaal, kleine korrelige klanken); <b>klassieke analoge synth</b> (twee oscillatoren door een 24 dB-filter, een ADSR: om zelf aan te draaien)</td></tr>
+<tr><td>audio-engines (klankmotoren)</td><td><b>engine 0: virtueel analoog</b> (twee oscillatoren van zaag naar puls; harm: interval, timbre: pulsbreedte, morph: zaag of puls); <b>engine 1: waveshaper</b> (een driehoek die gevouwen of geknepen wordt; timbre: hoe ver, harm: scheef); <b>engine 2: fm</b> (twee operatoren met terugkoppeling; harm: verhouding, timbre: index, morph: terugkoppeling); <b>engine 3: formant</b> (korreltjes op de formant, gesynchroniseerd met de toon (VOSIM); timbre: formant, harm: tweede formant); <b>engine 4: additief</b> (zestien boventonen; timbre: welke klinken, morph: hoe breed, harm: even of oneven); <b>engine 5: wavetable</b> (acht golfvormen; timbre: welke, harm: gebogen fase, morph: minder bits); <b>engine 6: akkoorden</b> (vier tonen van een akkoord uit een noot; harm: welk akkoord, timbre: omkering, morph: zaag, blok of sinus); <b>engine 7: zang</b> (een stem door drie formanten die elke noot een andere klinker zingt (a e i uu eu o oe); harm: grootte van de stem, morph: adem); <b>engine 8: zwerm</b> (acht zaagtanden die elk hun eigen weg gaan; harm: spreiding, timbre: dwalen, morph: zaag of sinus); <b>engine 9: ruis</b> (ruis door een filter rond de toon; timbre: hoogte, morph: resonantie (fluitend), harm: laag, band of hoog); <b>engine 10: deeltjes</b> (losse korrels door resonatoren, als regen op een dak; timbre: hoeveel, morph: hoe lang ze naklinken, harm: spreiding); <b>engine 11: snaar</b> (een fysiek model van een snaar (Karplus-Strong); timbre: helderheid, morph: hoe lang, harm: zacht of hard aangeslagen); <b>engine 12: modal</b> (zes resonatoren: staaf, snaar of klok (harm), aanslag (timbre), naklinken (morph)); <b>engine 16: fasevervorming</b> (een gebogen fase (zoals de Casio CZ); timbre: hoe ver, harm en morph: een resonerende piek); <b>engine 17: golfterrein</b> (een cirkel over een golvend landschap: harm kiest het landschap, timbre de cirkel, morph waar hij ligt); <b>engine 18: chiptune</b> (een blokgolf van 12,5, 25 of 50 procent (harm), snelle arpeggio&#x27;s (timbre), 4 bits (morph)); <b>engine 19: 6-op fm (Dexed)</b> (zes operatoren zoals de DX7; harm: welke klank (E.PIANO, BRASS, BASS, TUB BELLS, MARIMBA, STRINGS, HARPSICH, ORGAN), timbre: helderheid, morph: snelheid van de envelopes); <b>engine 20: padsynth (ZynAddSubFX)</b> (boventonen uitgesmeerd over een band, breed en zacht; harm: breedte, timbre: hoeveel hoog, morph: uitgerekt als een klok); <b>engine 21: toonwielorgel (setBfree)</b> (negen drawbars en een Leslie; harm: registratie, timbre: Leslie langzaam of snel, morph: percussie); <b>engine 22: pijporgel (Aeolus)</b> (pijpen met wind en chiff; harm: registratie (fluit, prestant, cornet, plenum, trompet, tutti), timbre: chiff, morph: tremulant); <b>engine 23: piano</b> (drie snaren per toets en een vilten hamer; harm: stijfheid van de snaren, timbre: hoe hard je aanslaat, morph: het pedaal)</td></tr>
+<tr><td>Zynthian (open synth-platform)</td><td><b>ZynAddSubFX (PADsynth)</b> (Zynthian: de grote open-source synth van Paul Nasca; zijn PADsynth maakt brede, zachte vlakken); <b>Dexed</b> (Zynthian: een DX7 in software, zes operatoren (harm kiest de klank: 0 E.PIANO .. 1 ORGAN)); <b>setBfree</b> (Zynthian: een Hammond B3 met Leslie: toonwielen, drawbars, percussie en klik); <b>Aeolus</b> (Zynthian: een pijporgel met registers, wind, chiff en tremulant); <b>piano (zoals Pianoteq)</b> (Zynthian: een gemodelleerde vleugel zonder samples: drie snaren per toets, hamer en pedaal); <b>OB-Xd</b> (Zynthian: een Oberheim OB-X in software: twee zaagtanden door het 12 dB-filter); <b>Raffo</b> (Zynthian: een Minimoog-kloon (LV2): vier oscillatoren door de ladder); <b>Surge XT</b> (Zynthian: hybride synth: wavetables en een zaagtand door een state-variable filter); <b>Helm</b> (Zynthian: de polysynth van Matt Tytel: zaag, sub en een strak filter); <b>Vitalium (Vital)</b> (Zynthian: spectrale wavetables die vloeiend bewegen); <b>Calf Monosynth</b> (Zynthian: monosynth met twee oscillatoren en een scherp filter); <b>synthv1</b> (Zynthian: de klassieke polysynth van Rui Nuno Capela: twee DCO&#x27;s per stem); <b>padthv1</b> (Zynthian: de PADsynth-variant van Rui Nuno Capela); <b>TAL-NoiseMaker</b> (Zynthian: een klassieke virtueel-analoge synth met wat ruis in de aanslag); <b>Odin 2</b> (Zynthian: drie oscillatoren en drie filters, van analoog tot gevouwen golven); <b>FluidSynth (General MIDI)</b> (Zynthian: speelt soundfonts; hier een gemodelleerde piano (zeg viool, trompet, klarinet ... voor andere instrumenten)); <b>jRhodes3d</b> (Zynthian: een Rhodes Mark I Stage 73 (hier met de 6-op FM-motor, zonder samples)); <b>zynthian</b> (het open synth-platform op de Raspberry Pi; zijn standaardklank: ZynAddSubFX met PADsynth)</td></tr>
+<tr><td>Teensy Audio (Paul Stoffregen)</td><td><b>Teensy Audio synth</b> (Paul Stoffregen, Teensy Audio Library: AudioSynthWaveform (bandbeperkte zaag) door AudioFilterLadder, met AudioEffectEnvelope); <b>Teensy SineModulated</b> (Paul Stoffregen, Teensy Audio Library: AudioSynthWaveformSineModulated: een sinus, gemoduleerd door een sinus); <b>Teensy KarplusStrong</b> (Paul Stoffregen, Teensy Audio Library: AudioSynthKarplusStrong: een getokkelde snaar); <b>Teensy SimpleDrum</b> (Paul Stoffregen, Teensy Audio Library: AudioSynthSimpleDrum: een sinus met een zakkende toon (tom, conga)); <b>Teensy Wavetable</b> (Paul Stoffregen, Teensy Audio Library: AudioSynthWavetable: golfvormen uit een tabel); <b>Teensy Granular</b> (Paul Stoffregen, Teensy Audio Library: AudioEffectGranular: korrels een octaaf hoger erbij (shimmer)); <b>Teensy Flange</b> (Paul Stoffregen, Teensy Audio Library: AudioEffectFlange op twee zaagtanden: het straaljagergeluid); <b>Teensy Chorus</b> (Paul Stoffregen, Teensy Audio Library: AudioEffectChorus: vier zwevende stemmen); <b>Teensy WaveFolder</b> (Paul Stoffregen, Teensy Audio Library: AudioEffectWaveFolder op een sinus)</td></tr>
+<tr><td>instrumenten (General MIDI, gemodelleerd)</td><td><b>viool</b> (strijker: zwevende zaagtanden met vibrato, een trage aanzet en een houten kast); <b>cello</b> (lage strijker: warm, vibrato, een grote houten kast); <b>strijkorkest</b> (een hele groep strijkers, zacht aanzwellend); <b>trompet</b> (koper: de toon gaat open als je blaast); <b>koperblazers</b> (een groep koperblazers: breed en rond); <b>klarinet</b> (oneven boventonen: hol en warm); <b>saxofoon</b> (een riet en een koperen buis: rauw en ademend); <b>hobo</b> (een dubbel riet: nasaal en helder); <b>dwarsfluit</b> (lucht over een rand: een zachte toon met adem); <b>accordeon</b> (rietjes, een beetje vals tegen elkaar (musette)); <b>doedelzak</b> (een schel riet en een zak lucht: hij houdt nooit op); <b>basgitaar</b> (een getokkelde snaar, rond en diep); <b>akoestische gitaar</b> (een gemodelleerde snaar met een houten kast); <b>elektrische gitaar</b> (een snaar door een vervormde versterker); <b>sitar</b> (zoemende snaren met meeklinkende snaren eronder); <b>banjo</b> (korte, heldere snaren met een vel als klankkast); <b>klavecimbel</b> (getokkeld met een pennetje: helder en barok (de DX7 HARPSICH)); <b>celesta</b> (hamertjes op metalen staafjes, als een speeldoos); <b>kalimba</b> (metalen tongen op een houten kistje); <b>steeldrum</b> (een olievat, uit Trinidad); <b>buisklokken</b> (lange metalen buizen (de DX7 TUB BELLS)); <b>pauken</b> (een groot vel op een koperen ketel); <b>koor</b> (een groep zangers die samen klinkers zingen)</td></tr>
+</table>
+<h4 id="engines">Audio-engines: <code>engine()</code></h4>
+<p>Vierentwintig volwaardige klankmotoren zitten ingebouwd in de taal (in C++, dus snel), in de geest van een Eurorack-macro-oscillator: <code>engine(model, gate, hz, harm, timbre, morph)</code>. Elk model heeft dezelfde drie knoppen van 0 tot 1, die per model iets anders doen. <code>gate</code> start een aanslag (snaar, modal, deeltjes, drums) of een nieuwe klinker (zang). Verschillende bekende synths spelen er nu op: de DX7, Rhodes en TX81Z op de FM-engine, de Hammond en de K5 op de additieve, de PPG en Wavestation op de wavetable, de JP-8000, Virus en Solina op de zwerm, de Speak &amp; Spell en het vocoderkoor op de zang. De chatbot zet er standaard beweging in (<code>beweeg</code>: een langzame verschuiving van timbre of morph, en bij zang elke noot een andere klinker), zodat het geen eentonige toon wordt.</p>
+<table>
+<tr><th>Model</th><th>harm</th><th>timbre</th><th>morph</th></tr>
+<tr><td>0 virtueel analoog</td><td>interval van de tweede oscillator</td><td>pulsbreedte</td><td>zaag of puls</td></tr>
+<tr><td>1 waveshaper</td><td>scheef</td><td>vouwen</td><td>knijpen</td></tr>
+<tr><td>2 fm</td><td>verhouding (0.5 .. 9)</td><td>index</td><td>terugkoppeling</td></tr>
+<tr><td>3 formant (VOSIM)</td><td>tweede formant</td><td>formant</td><td>vorm van de korrel</td></tr>
+<tr><td>4 additief</td><td>even of oneven boventonen</td><td>welke boventonen</td><td>hoe breed</td></tr>
+<tr><td>5 wavetable</td><td>de fase buigen</td><td>welke van 8 golven</td><td>minder bits</td></tr>
+<tr><td>6 akkoorden</td><td>welk akkoord (11)</td><td>omkering</td><td>zaag, blok of sinus</td></tr>
+<tr><td>7 zang</td><td>grootte van de stem</td><td>klinker: a e i uu eu o oe</td><td>adem</td></tr>
+<tr><td>8 zwerm</td><td>spreiding</td><td>dwalen</td><td>zaag of sinus</td></tr>
+<tr><td>9 ruis</td><td>laag, band of hoog</td><td>hoogte rond de toon</td><td>resonantie</td></tr>
+<tr><td>10 deeltjes</td><td>spreiding</td><td>hoeveel</td><td>naklinken</td></tr>
+<tr><td>11 snaar</td><td>zacht of hard aangeslagen</td><td>helderheid</td><td>hoe lang</td></tr>
+<tr><td>12 modal</td><td>snaar, staaf of klok</td><td>aanslag</td><td>naklinken</td></tr>
+<tr><td>13 basdrum, 14 snare, 15 hihat</td><td>punch / toon / ruis</td><td>kleur</td><td>lengte</td></tr>
+<tr><td>16 fasevervorming</td><td>resonantie</td><td>hoe ver gebogen</td><td>naar de resonantie</td></tr>
+<tr><td>17 golfterrein</td><td>welk landschap</td><td>grootte van de cirkel</td><td>waar de cirkel ligt</td></tr>
+<tr><td>18 chiptune</td><td>pulsbreedte 12,5 / 25 / 50 %</td><td>arpeggio-snelheid</td><td>4 bits</td></tr>
+<tr><td>19 6-op fm (zoals Dexed)</td><td>klank: E.PIANO, BRASS, BASS, TUB BELLS, MARIMBA, STRINGS, HARPSICH, ORGAN</td><td>helderheid</td><td>snelheid van de envelopes</td></tr>
+<tr><td>20 padsynth (zoals ZynAddSubFX)</td><td>breedte van de band</td><td>hoeveel hoog</td><td>uitgerekt als een klok</td></tr>
+<tr><td>21 toonwielorgel (zoals setBfree)</td><td>drawbar-registratie</td><td>Leslie langzaam of snel</td><td>percussie</td></tr>
+<tr><td>22 pijporgel (zoals Aeolus)</td><td>registratie: fluit, prestant, cornet, plenum, trompet, tutti</td><td>chiff</td><td>tremulant</td></tr>
+<tr><td>23 piano</td><td>stijfheid van de snaren</td><td>aanslag</td><td>pedaal</td></tr>
+</table>
+<p>Met de chatbot, zo vaak als je wilt: <code>engine 7</code>, <code>engine 8 op de akkoorden</code>, <code>andere engine</code> (de volgende), <code>welke engines</code> (de lijst met nummers), <code>house met zang</code>, <code>zwerm akkoorden</code>, <code>modal belletjes</code>, <code>piano</code>, <code>engine drums</code>; daarna <code>meer harm</code>, <code>harm omhoog</code>, <code>minder timbre</code>, <code>timbre 0.8</code>, <code>morph 30 procent</code>, <code>levendiger</code>. Noem je dezelfde engine nog eens, dan blijven je knoppen staan.</p>
+
+<h4 id="zynthian">Zynthian, Teensy Audio en instrumenten</h4>
+<p>De chatbot kent ook de klanken van twee open projecten, nagebouwd in KlankOS (geen code van die projecten zelf, en geen samples):</p>
+<ul>
+<li><b>Zynthian</b>, het open synth-platform op de Raspberry Pi: <code>dexed</code> (6-op FM), <code>zynaddsubfx</code> en <code>padthv1</code> (PADsynth), <code>setbfree</code> (Hammond met Leslie), <code>aeolus</code> (pijporgel), <code>piano</code> (gemodelleerd, zoals Pianoteq), <code>obxd</code>, <code>raffo</code>, <code>surge</code>, <code>helm</code>, <code>vitalium</code>, <code>calf</code>, <code>synthv1</code>, <code>noizemaker</code>, <code>odin</code>, <code>fluidsynth</code>, <code>jrhodes</code>.</li>
+<li><b>Teensy Audio Library</b> van Paul Stoffregen: de synths <code>teensy</code> (zaag door het ladderfilter), <code>teensy fm</code>, <code>teensy karplus</code>, <code>teensy drum</code>, <code>teensy wavetable</code>, <code>teensy granular</code>, <code>teensy flange</code>, <code>teensy chorus</code>, <code>teensy wavefold</code>; en in de taal de nieuwe functies <code>ladder()</code>, <code>svf()</code>, <code>chorus()</code>, <code>flange()</code>, <code>granular()</code>, <code>freeverb()</code>, <code>wavefold()</code> en <code>pink()</code>.</li>
+<li><b>Instrumenten</b> (zoals de General MIDI-klanken van FluidSynth, maar gemodelleerd): <code>piano</code>, <code>viool</code>, <code>cello</code>, <code>strijkorkest</code>, <code>trompet</code>, <code>trombone</code>, <code>klarinet</code>, <code>saxofoon</code>, <code>hobo</code>, <code>dwarsfluit</code>, <code>accordeon</code>, <code>doedelzak</code>, <code>basgitaar</code>, <code>akoestische gitaar</code>, <code>elektrische gitaar</code>, <code>sitar</code>, <code>banjo</code>, <code>klavecimbel</code>, <code>celesta</code>, <code>kalimba</code>, <code>steeldrum</code>, <code>buisklokken</code>, <code>pauken</code>, <code>koorstemmen</code>.</li>
+</ul>
+<p>Effecten op het hele stuk: <code>flanger</code>, <code>shimmer</code> (een octaaf hoger in de galm), <code>freeverb</code> en <code>chorus op alles</code> (of <code>meer chorus</code> als er geen synth speelt).</p>
+
+
+
+<p><kbd>Esc</kbd> gaat terug naar de code; die kun je gewoon verder veranderen. <kbd>F2</kbd> bewaart hem als <code>klanken/chatbot.kc</code>, <kbd>Ctrl</kbd>+<kbd>Z</kbd> haalt de vorige code terug, pijl omhoog geeft je vorige vraag, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> bladert door het gesprek.</p>
+<h3 id="wifi">De wifi-matrix: de kamer als muziek</h3>
+<p>KlankOS kan de ruimte om de computer heen &lsquo;zien&rsquo; met wifi. Het luistert naar de bakens van de netwerken in de buurt (het verbindt nergens mee) en maakt van elk netwerk een plek in de kamer: een sterk signaal staat dichtbij, een zwak ver weg. Als er iemand door de kamer loopt, schommelen de signalen: dat is <b>beweging</b>. Die beweging trekt jou, de luisteraar, door de ruimte.</p>
+<p>Over die ruimte ligt een <b>matrix</b> van vakken (2&times;2 tot 8&times;8), en elk vak is met muziekcode gevuld: <b>gestapelde sequencers</b> (lagen voor kick, snare, hihat, bas en melodie, elk 16 stappen) en een eigen klank of een eigen stukje code. De vakken zijn geen losse hokjes maar vormen samen een <b>doorlopend speelveld</b>: je staat altijd tussen vier vakken in, en die klinken samen &ndash; harder naarmate je dichterbij bent. Zachte slagen van een buurvak klinken al mee voordat je er bent, en de klank van het ene vak loopt over in die van het volgende. De energie van de wifi waar je staat maakt het luider en rijker, drukte in de kamer geeft meer hihats.</p>
+<p>Het reageert snel: wat de wifi hoort gaat twee keer per seconde naar de ruimte, en binnen een halve seconde schuif je mee met de beweging; de muziek volgt meteen, niet pas bij de volgende maat.</p>
+<p>Vraag de chatbot (<kbd>Ctrl</kbd>+<kbd>P</kbd>): <code>wifi matrix</code>, of in je eigen woorden <code>een matrix met gestapelde sequencers op basis van wifi</code>. Daarna: <code>groter raster</code>, <code>kleiner</code>, <code>raster 8</code>, <code>andere vulling</code>, <code>vul vak 5 met snaar</code> (zang, klok, zwerm, snaar, stem, druppels, golfterrein, fm), <code>vak 3 tokkel</code> (eigen code: tokkel, wind, belletje, chip, akkoord, leeg), <code>vak 3 normaal</code>, <code>geen wifi</code>. Stijl, tempo en synths kun je erbij vragen: <code>wifi matrix techno met een dexed bas</code>.</p>
+<p>De achtergrond <b>wifi-ruimte</b> (<kbd>F10</kbd>) laat het zien: de vloer van de kamer als &eacute;&eacute;n veld waarin de kleuren van de vakken in elkaar overlopen, op elk vak een stapel blokken (een per laag, lichter als hij op deze stap speelt; de stapels om je heen lichten op en rijzen), de netwerken als palen (zo hoog als ze dichtbij zijn), golvende ringen waar iets beweegt, en een lichte plek waar jij bent. Rechtsboven staan de netwerken, en of de wifi echt is of nagebootst.</p>
+<p>In de taal: <code>wifi(nr)</code>, <code>wifimove(nr)</code>, <code>wifix(nr)</code>, <code>wifiy(nr)</code>, <code>wifiCount</code>, <code>wifiPosX</code>, <code>wifiPosY</code>, <code>wifiMotion</code>, <code>wifiOK</code>, <code>matrixvak(x, y, raster)</code> en <code>wifivak(vak, raster)</code>; en voor de achtergrond <code>matrixRaster</code>, <code>matrixVak</code>, <code>matrixStap</code> (arrays waarvan de naam met <code>m_</code> begint zijn de lagen). Zie <kbd>F1</kbd>, pagina 9.</p>
+<div class="note"><b>Waar het werkt.</b> Op de Pi 400 start de wifi-chip vanzelf zodra een programma wifi gebruikt of de achtergrond wifi-ruimte aan staat. Als programma op Linux gebruikt KlankOS <code>nmcli</code> (NetworkManager) of <code>iw</code>, op Windows de WLAN-API. Zonder wifi &ndash; de pc-stick heeft geen wifi-stuurprogramma's, en ook QEMU niet &ndash; wordt een rustige kamer nagebootst met af en toe iemand die langsloopt (<code>wifiOK</code> is dan 0); de matrix speelt dan gewoon. Hoe sterk de beweging te zien is, hangt af van hoe vaak de wifi-kaart scant (de Pi: alle kanalen elke 2 seconden, en wat binnenkomt meteen; NetworkManager soms veel minder vaak).</div>
+
+<h3 id="uiteen">Divergeren en convergeren: alles uiteen en weer samen</h3>
+<p>Alles wat de chatbot maakt kan uiteendrijven en weer samenkomen. In de code staat bovenaan &eacute;&eacute;n getal, <code>uiteen</code>: 0 is alles samen, 0.3 gewoon, 1 alles uiteen.</p>
+<ul>
+<li><b>Uiteen</b> (divergeren): de stemmen raken een beetje ontstemd ten opzichte van elkaar, en melodie, tokkel en belletjes krijgen elk een eigen maatlengte (13, 14 en 11 stappen in plaats van 16, het arpeggio 3 tonen in plaats van 4), zodat ze langzaam tegen elkaar in faseren; hihats en percussie schuiven op.</li>
+<li><b>Samen</b> (convergeren): alle stemmen schuiven naar de grondtoon van het akkoord, de akkoorden worden &eacute;&eacute;n toon; in de <a href="#wifi">wifi-matrix</a> trekken alle vakken naar &eacute;&eacute;n gemeenschappelijk ritme en &eacute;&eacute;n klank.</li>
+</ul>
+<p>Zeg: <code>divergeer</code>, <code>convergeer</code>, met <code>een beetje</code> of <code>helemaal</code>; <code>gewoon uiteen</code> zet het terug.</p>
+<p><b>In de tijd:</b> <code>divergeer langzaam</code> of <code>convergeer langzaam in 8 maten</code> laat het geleidelijk gebeuren; <code>adem</code> (of <code>adem in 4 maten</code>) laat alles steeds uiteen- en weer samengaan; <code>vast</code> zet het stil waar het nu is; <code>divergeer met de beweging</code> laat de kamer beslissen: beweging (wifi) drijft alles uiteen, stilte brengt het samen.</p>
+<p><b>Idee&euml;n en kiezen:</b> <code>vertak</code> maakt vier takken naast elkaar: wat speelde, andere patronen, een andere stijl en een verrassing (tak 2 gaat meteen spelen). <code>tak 3</code> of <code>kies 4</code> kiest er een; <code>meng tak 1 en 3</code> of <code>meng de takken</code> voegt ze samen tot &eacute;&eacute;n (wat de meeste takken hebben blijft, het tempo wordt het gemiddelde). <code>verfijn</code> maakt vier dichte varianten van wat speelt, om daarna verder te kiezen.</p>
+
+<h3 id="sonicpi">Sonic Pi-code omzetten</h3>
+<p>Sonic Pi-code (Ruby) kan KlankOS zelf omzetten naar een KlankOS-programma. Er zijn twee manieren:</p>
+<ul>
+  <li><b>Openen</b>: zet <code>.rb</code>-bestanden in de map <code>sonicpi/</code> op de kaart en open ze met <kbd>F3</kbd> (typ <code>sonicpi/</code> om alleen die te zien). Ze worden bij het openen omgezet; <kbd>F5</kbd> speelt, <kbd>F2</kbd> bewaart het resultaat als <code>klanken/naam.kc</code> (het <code>.rb</code>-bestand blijft zoals het was). In die map staan al 40 voorbeelden, van <code>play 60</code> tot een hele compositie.</li>
+  <li><b>Plakken</b>: zet Sonic Pi-code in de editor en druk <kbd>Ctrl</kbd>+<kbd>E</kbd>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> haalt de Sonic Pi-code terug.</li>
+</ul>
+<p><b>Hoe het werkt.</b> De omzetter speelt het programma in gedachten af: elke <code>live_loop</code> (en <code>in_thread</code>, <code>loop</code> en het hoofdprogramma) draait een aantal rondes, en elke <code>play</code>, <code>synth</code> en <code>sample</code> wordt met zijn tijd opgeschreven. Herhaalt een loop zich na een paar rondes (zoals met <code>.tick</code> door een ring), dan wordt dat het patroon; met toeval (<code>rrand</code>, <code>choose</code>, <code>one_in</code>) worden de eerste 16 tellen vastgelegd. Het resultaat is per stem een array met noten of slagen die met <code>metro()</code> en <code>counter()</code> wordt afgespeeld: precies de getallen die je daarna live kunt veranderen.</p>
+<table>
+  <tr><th>Sonic Pi</th><th>wordt in KlankOS</th></tr>
+  <tr><td><code>play</code>, <code>synth</code>, akkoorden, <code>play_pattern_timed</code></td><td>een array met noten (<code>_noot</code>), meerdere tegelijk in een <code>for</code>-lus</td></tr>
+  <tr><td><code>:saw</code>, <code>:tb303</code>, <code>:prophet</code>, <code>:fm</code>, <code>:pluck</code>, <code>:piano</code>, <code>:pretty_bell</code>, ... (alle synths)</td><td>oscillatoren en filters die er zoveel mogelijk op lijken</td></tr>
+  <tr><td><code>sample :bd_haus</code>, <code>:sn_dolf</code>, <code>:drum_cymbal_closed</code>, ...</td><td>nagebouwde drums (kick, snare, hihat, ...) met een array met slagen (<code>_slag</code>)</td></tr>
+  <tr><td><code>sample :loop_amen</code> en andere loops</td><td>het drumpatroon van die loop</td></tr>
+  <tr><td><code>amp:</code>, <code>attack:</code>, <code>sustain:</code>, <code>release:</code>, <code>cutoff:</code>, <code>res:</code>, <code>pan:</code>, <code>rate:</code></td><td>een getal, of een eigen array als het per noot verschilt</td></tr>
+  <tr><td><code>with_fx :reverb</code>, <code>:echo</code>, <code>:distortion</code>, <code>:lpf</code>, <code>:hpf</code>, <code>:bitcrusher</code>, <code>:slicer</code>, <code>:wobble</code>, ...</td><td><code>verb()</code>, <code>echo()</code>, <code>drive()</code>, <code>lpf()</code>, <code>crush()</code>, ...</td></tr>
+  <tr><td><code>use_bpm</code>, <code>sleep</code>, <code>sync</code>, <code>density</code>, <code>at</code>, <code>define</code>, <code>ring</code>, <code>spread</code>, <code>scale</code>, <code>chord</code>, ... en gewone Ruby</td><td>worden uitgevoerd tijdens het omzetten</td></tr>
+</table>
+<p>Wat niet kan (<code>control</code>, MIDI, OSC, <code>live_audio</code>, eigen samplebestanden) staat bovenaan het resultaat onder <i>Let op</i>, met het regelnummer. Onderaan staat het originele Sonic Pi-programma als commentaar. Een groot Sonic Pi-stuk kan zwaar zijn voor de Pi: de omzetter speelt dan minder noten tegelijk per stem en zegt dat erbij.</p>
+<p><b>Een hele map op de pc.</b> Voor grote verzamelingen is er <code>tools/sonicpi2kc</code>:</p>
+<pre>g++ -O2 -Isrc tools/sonicpi2kc.cpp src/sonicpi.cpp -o sonicpi2kc
+./sonicpi2kc mijn-sonic-pi/ uit/        # alle .rb-bestanden, ook in submappen
+./sonicpi2kc liedje.rb                  # schrijft liedje.kc</pre>
+<p>Zet de <code>.kc</code>-bestanden daarna in <code>klanken/</code> op de kaart.</p>
+
+<h3 id="qr">Tweede scherm: de code als QR-code</h3>
+<p>Sluit je een tweede scherm aan op <b>HDMI&nbsp;1</b>, dan toont dat de code als QR-code. Kern&nbsp;3 van de processor maakt en tekent hem, dus typen en geluid wachten er niet op.</p>
+<ul>
+  <li><b>Tijdens het typen</b> verandert de code mee: na een korte pauze, en minstens elke seconde zolang je doortypt. Onder de code staat <i>wordt getypt - nog niet opgeslagen</i> en het aantal tekens.</li>
+  <li><b>In het openen-venster</b> (<kbd>F3</kbd>) toont hij het bestand dat je met de pijltjes kiest, met <i>kiezen: ...</i> erboven.</li>
+  <li><b>Bij opslaan</b> staat de naam erboven (<i>opslaan als: klanken/...</i>) en daarna <i>opgeslagen</i>.</li>
+</ul>
+<p>Een telefooncamera leest de QR-code als gewone tekst: zo neem je een programma mee of deel je het. Eén code bevat maximaal 2953 tekens; een langer programma wordt over twee codes naast elkaar verdeeld (<i>deel 1/2</i>, <i>deel 2/2</i>). Het geluid gaat alleen via HDMI&nbsp;0, dus het scherm met de editor hoort daar. Wil je liever op beide schermen de editor (zoals vroeger), zet dan <code>scherm2=spiegel</code> in <code>cmdline.txt</code>.</p>
+<p>Staan de schermen verkeerd om, bijvoorbeeld omdat je de QR-code op het grote scherm wilt om hem van verder weg te lezen? <kbd>Ctrl</kbd>+<kbd>W</kbd> ruilt de editor en de QR-code meteen van HDMI-poort. Voor altijd: zet <code>scherm2=om</code> in <code>cmdline.txt</code> (editor op HDMI&nbsp;1, QR-code op HDMI&nbsp;0). Het geluid blijft via HDMI&nbsp;0 gaan.</p>
+
+<h3 id="fm">FM-zender: het geluid op een gewone radio (F12)</h3>
+<p>KlankOS kan het geluid tegelijk met HDMI ook uitzenden op de FM-band, zodat je het op een gewone FM-radio hoort (in mono). Een LoRa-bordje kan dat niet: de LoRa-chip werkt pas vanaf ongeveer 137&nbsp;MHz. De Pi zelf wel: een klokgenerator van de processor maakt op <b>pin&nbsp;7 (GPIO&nbsp;4)</b> van de 40-pins connector achterop een signaal van rond de 100&nbsp;MHz. E&eacute;n van de vier processorkernen doet niets anders dan dat signaal 216&nbsp;000 keer per seconde een heel klein beetje hoger of lager zetten, op het ritme van het geluid. Zo ontstaat frequentiemodulatie (FM).</p>
+<ol>
+  <li>Steek een draadje van hooguit 10&nbsp;cm in pin&nbsp;7 (pin&nbsp;6 ernaast is aarde). Zonder draadje hoor je het alleen vlak naast de Pi.</li>
+  <li>Zoek op de radio een frequentie waar niets te horen is.</li>
+  <li>Druk op <kbd>F12</kbd>. Stel de frequentie in met de pijltjes (links/rechts 0,1&nbsp;MHz, op/neer 1&nbsp;MHz) en zet de zender aan met <kbd>Enter</kbd> of de spatiebalk. Bovenaan het scherm staat dan <i>FM 87.6</i>.</li>
+</ol>
+<p>De zender blijft aan als je het scherm sluit of een ander programma start. Frequentie en aan/uit worden onthouden in <code>klanken/fm.txt</code>, dus na het opnieuw starten zendt KlankOS gewoon verder. Met <code>fm=87.6</code> in <code>cmdline.txt</code> staat de zender bij het starten altijd aan op die frequentie.</p>
+<div class="warn"><b>Let op.</b> De Pi maakt een blokgolf: die zendt ook boventonen uit, op 3 en 5 keer de frequentie (rond 260 en 440&nbsp;MHz), waar andere diensten gebruik van maken. Gebruik daarom geen lange antenne. Zonder vergunning is in de FM-band alleen een heel klein vermogen toegestaan (de Europese norm voor draadloze audio in deze band is 50&nbsp;nW); dit is bedoeld voor een radio in dezelfde kamer. Wie verder wil: een laagdoorlaatfilter tot ongeveer 110&nbsp;MHz tussen pin en draad haalt de boventonen weg.</div>
+<h2 id="bouwen"><span class="nr">6</span>Zelf bouwen (het recept)</h2>
+<p>Het recept haalt een vaste versie van <a href="https://github.com/rsta2/circle">Circle</a> op (de C++-basis voor bare metal Raspberry Pi), past de KlankOS-aanpassing toe, bouwt alles en zet het in een SD-image. Werkt op Linux, macOS en Windows via WSL.</p>
+<h3>Eenmalig: gereedschap installeren</h3>
+<div class="os" role="group" aria-label="Kies je systeem">
+  <button type="button" data-os="deb" aria-pressed="true">Ubuntu / Debian / WSL</button>
+  <button type="button" data-os="brew" aria-pressed="false">macOS</button>
+</div>
+<div class="ospane" data-pane="deb">
+<pre>sudo apt install git make python3 curl mtools \
+                 gcc-arm-none-eabi libnewlib-arm-none-eabi</pre>
+</div>
+<div class="ospane" data-pane="brew" hidden>
+<pre>brew install make python mtools curl git</pre>
+<p>Installeer daarnaast de <a href="https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads">Arm GNU Toolchain</a> voor <code>arm-none-eabi</code> en zet de <code>bin</code>-map in je <code>PATH</code>.</p>
+</div>
+<h3>Bouwen</h3>
+<pre>cd klankos
+./bouw.sh            <span class="c"># maakt build/kernel7l.img</span>
+./maak-image.sh      <span class="c"># maakt build/klankos.img (bouwt eerst opnieuw)</span>
+./test/test.sh       <span class="c"># optioneel: test de taal, editor en camera-code op de pc</span></pre>
+<p>De eerste keer duurt het een paar minuten (Circle downloaden en bouwen); daarna een paar seconden. Om alleen het systeem bij te werken kopieer je <code>build/kernel7l.img</code> over het bestand op de SD-kaart. Een andere toetsenbordindeling inbouwen: <code>KEYMAP=UK ./bouw.sh</code> (verwijder dan eerst <code>build/circle</code>), of zet gewoon <code>keymap=UK</code> in <code>cmdline.txt</code>.</p>
+
+<h2 id="pc"><span class="nr">7</span>Op de computer: 32 en 64 bit</h2>
+<p>KlankOS draait ook als gewoon programma op een computer: Linux, Windows en macOS, 64 bit en 32 bit. Het is dezelfde taal, dezelfde editor, hetzelfde scherm (met alle achtergronden, <kbd>F10</kbd>) en dezelfde voorbeelden, bytebeats, techno- en gitaarprogramma's, en de Sonic Pi-omzetter werkt er net zo (<kbd>F3</kbd> op een <code>.rb</code>, <kbd>Ctrl</kbd>+<kbd>E</kbd>). Een programma dat je op de computer maakt, speelt precies zo op de Pi, en andersom.</p>
+<table>
+  <tr><th>Systeem</th><th>64 bit</th><th>32 bit</th></tr>
+  <tr><td>Linux</td><td>x86-64 (Intel/AMD), ARM64 (ook Raspberry Pi 3/4/5 met Raspberry Pi OS 64-bit)</td><td>x86 (i686, vanaf Pentium Pro / Pentium M), ARM (armhf: Raspberry Pi OS 32-bit, oudere bordjes)</td></tr>
+  <tr><td>Windows</td><td>x64 (Windows 7 en nieuwer)</td><td>x86 (ook op 32-bit Windows)</td></tr>
+  <tr><td>macOS</td><td>Intel en Apple Silicon</td><td>&ndash;</td></tr>
+</table>
+<table>
+  <tr><th></th><th>Raspberry Pi 400</th><th>Computer</th></tr>
+  <tr><td>Starten</td><td>direct in KlankOS, zonder Linux</td><td>als programma (een venster, <kbd>F12</kbd> voor volledig scherm), of zonder bureaublad rechtstreeks op de Linux-console</td></tr>
+  <tr><td>Geluid</td><td>HDMI&nbsp;0</td><td>het standaard-geluidsapparaat (koptelefoon, luidsprekers, USB-geluidskaart)</td></tr>
+  <tr><td>Camera</td><td>eigen USB-camera-driver</td><td>elke webcam die de computer kent</td></tr>
+  <tr><td>Gitaar (Pico)</td><td>USB-MIDI</td><td>USB-MIDI op Linux en Windows (op macOS nog niet)</td></tr>
+  <tr><td>Draaiknoppen, FM-zender</td><td>GPIO</td><td>niet (een computer heeft geen GPIO)</td></tr>
+  <tr><td>QR-code</td><td>tweede scherm (HDMI&nbsp;1)</td><td>tweede venster: <kbd>Alt</kbd>+<kbd>Q</kbd> (sleep het naar een tweede scherm)</td></tr>
+  <tr><td>Opslaan</td><td><code>klanken/</code> op de SD-kaart</td><td><code>Documenten/KlankOS/klanken/</code>, of een map <code>klanken/</code> naast het programma (draagbaar, bijvoorbeeld op een stick)</td></tr>
+  <tr><td>Grafische kaart</td><td>niet nodig</td><td>niet nodig: zonder (goede) grafische kaart tekent de processor het beeld</td></tr>
+</table>
+<h3>Bouwen</h3>
+<div class="os" role="group" aria-label="Kies je systeem">
+  <button type="button" data-os="pclinux" aria-pressed="true">Linux</button>
+  <button type="button" data-os="pcwin" aria-pressed="false">Windows</button>
+  <button type="button" data-os="pcmac" aria-pressed="false">macOS</button>
+</div>
+<div class="ospane" data-pane="pclinux">
+<pre>sudo apt install git cmake g++ libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+  libxi-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols libegl-dev \
+  libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev
+./bouw-pc.sh            <span class="c"># maakt build-pc/klankos (voor de computer waarop je bouwt)</span>
+./build-pc/klankos</pre>
+<p>Op een 32-bit Linux en op ARM (een Raspberry Pi met Raspberry Pi OS, 32 of 64 bit) werkt precies hetzelfde recept. Vanaf een x86-64-pc voor een ander systeem bouwen kan met de bestanden in <code>pc/cmake/</code>:</p>
+<pre>cmake -S pc -B build-i686  -DCMAKE_TOOLCHAIN_FILE=$PWD/pc/cmake/linux-i686.cmake     <span class="c"># 32 bit (gcc-multilib)</span>
+cmake -S pc -B build-arm64 -DCMAKE_TOOLCHAIN_FILE=$PWD/pc/cmake/linux-aarch64.cmake
+cmake -S pc -B build-armhf -DCMAKE_TOOLCHAIN_FILE=$PWD/pc/cmake/linux-armhf.cmake
+cmake -S pc -B build-win64 -DCMAKE_TOOLCHAIN_FILE=$PWD/pc/cmake/mingw-x86_64.cmake   <span class="c"># Windows (MinGW-w64)</span>
+cmake -S pc -B build-win32 -DCMAKE_TOOLCHAIN_FILE=$PWD/pc/cmake/mingw-i686.cmake
+cmake --build build-...</pre>
+</div>
+<div class="ospane" data-pane="pcwin" hidden>
+<ol class="steps">
+  <li>Installeer <a href="https://visualstudio.microsoft.com/">Visual Studio 2022</a> (Community is gratis) met <b>Desktop development with C++</b>, en <a href="https://git-scm.com/">Git</a>.</li>
+  <li>Dubbelklik <code>bouw-pc.bat</code>. De eerste keer duurt het een paar minuten.</li>
+  <li>Start <code>build-pc\Release\klankos.exe</code>. De mappen met voorbeelden staan ernaast; neem ze mee als je het programma verplaatst.</li>
+</ol>
+<p>Kant-en-klaar: in <code>klankos-windows-64bit.zip</code> en <code>klankos-windows-32bit.zip</code> staat <code>klankos.exe</code> met de mappen; uitpakken en starten, er hoeft niets ge&iuml;nstalleerd te worden.</p>
+</div>
+<div class="ospane" data-pane="pcmac" hidden>
+<pre>xcode-select --install
+brew install cmake
+./bouw-pc.sh                 <span class="c"># maakt build-pc/KlankOS.app</span>
+UNIVERSAL=1 ./bouw-pc.sh     <span class="c"># of: een app voor Intel en Apple Silicon samen</span>
+open build-pc/KlankOS.app</pre>
+<p>Op de Mac werkt <kbd>Cmd</kbd> als <kbd>Ctrl</kbd>; een getal verander je met <kbd>Alt</kbd>(Option)+pijl-omhoog/omlaag. De F-toetsen moeten soms met <kbd>fn</kbd>.</p>
+</div>
+<p>Het recept downloadt de eerste keer een vaste versie van <a href="https://libsdl.org/">SDL3</a> (venster, geluid, camera) en bouwt die mee in het programma: er hoeft verder niets ge&iuml;nstalleerd te worden. <code>./bouw-pc.sh test</code> laat daarna alle voorbeelden (ook de Sonic Pi-voorbeelden, omgezet) door het geluidspad lopen.</p>
+<h3>Extra toetsen op de computer</h3>
+<table>
+  <tr><th>Toets</th><th>Wat</th></tr>
+  <tr><td><kbd>F12</kbd> of <kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>volledig scherm aan / uit (de FM-zender is er alleen op de Pi)</td></tr>
+  <tr><td><kbd>Alt</kbd>+<kbd>Q</kbd></td><td>tweede venster met de QR-code van de code (zoals het tweede scherm van de Pi)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd></td><td>letters groter / kleiner</td></tr>
+  <tr><td><kbd>Alt</kbd>+pijl omhoog/omlaag</td><td>getal veranderen, net als <kbd>Ctrl</kbd>+pijl</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>stoppen (wat in de editor staat, wordt bewaard in <code>klanken/laatste.kc</code>)</td></tr>
+</table>
+<p>Opties vanaf de opdrachtregel: <code>--map MAP</code> (waar <code>klanken/</code> staat), <code>--camera 1</code> (sla de eerste camera over), <code>--geen-camera</code>, <code>--volledig</code>, <code>--zoom 2</code>, <code>--qr</code>, <code>--tekenen software</code>, <code>--konsole</code>. <code>klankos --hulp</code> toont ze allemaal.</p>
+
+<h2 id="pcstick"><span class="nr">8</span>De KlankOS-stick voor pc's en laptops</h2>
+<p>Een USB-stick waar een gewone pc of laptop rechtstreeks van opstart, net als de Pi van zijn SD-kaart. De harde schijf van de computer wordt niet gebruikt en niet aangeraakt. Zo wordt een oude laptop of een afgedankte pc een KlankOS-instrument.</p>
+<table>
+  <tr><th>Wat</th><th>Werkt op</th></tr>
+  <tr><td>Processor</td><td>32 bit (vanaf de Pentium Pro, Pentium M en Atom) en 64 bit (Intel en AMD); de stick kiest zelf</td></tr>
+  <tr><td>Opstarten</td><td>oude BIOS, UEFI 64 bit, en de 32-bit UEFI van goedkope Atom-laptops en -tablets; Secure Boot via shim</td></tr>
+  <tr><td>Beeld</td><td>het beeld van de firmware; geen grafische kaart of stuurprogramma nodig</td></tr>
+  <tr><td>Geluid</td><td>HD-Audio (bijna alle pc's sinds 2005), AC97 (oudere), USB-geluidskaarten</td></tr>
+  <tr><td>Toetsenbord, muis</td><td>USB en de ingebouwde van laptops (ook de meeste touchpads)</td></tr>
+  <tr><td>Camera, gitaar</td><td>USB-webcams en de ingebouwde camera (UVC); de Guitar Hero-gitaar met de Pico (USB-MIDI)</td></tr>
+  <tr><td>Geheugen</td><td>vanaf 256&nbsp;MB</td></tr>
+</table>
+<h3>Op de stick zetten en starten</h3>
+<p><code>klankos-pc.img</code> gaat op een stick zoals het Pi-image (Raspberry Pi Imager, <b>Use custom</b>, balenaEtcher of <code>dd</code>). Daarna is het een gewone FAT-stick met <code>klankos.txt</code> (instellingen), <code>klanken/</code>, <code>voorbeelden/</code>, <code>bytebeat/</code>, <code>techno/</code>, <code>gitaar/</code>, <code>sonicpi/</code>, <code>tunnel/</code>, <code>vijf/</code> en <code>ambient/</code>.</p>
+<ol class="steps">
+  <li>Steek de stick erin en zet de computer aan.</li>
+  <li>Kies de stick als opstartmedium, meestal met een toets vlak na het aanzetten: <kbd>F12</kbd> (Dell, Lenovo, Acer), <kbd>F9</kbd> (HP), <kbd>F8</kbd> (Asus), <kbd>F11</kbd> (MSI) of <kbd>Esc</kbd>. Een oudere Mac met Intel-processor: houd <kbd>Alt</kbd> ingedrukt.</li>
+  <li>Na drie seconden start KlankOS vanzelf. In het menu staan ook "32 bit" en "met alle meldingen", voor als het niet lukt.</li>
+</ol>
+<div class="note"><b>Secure Boot</b>: de stick start via <i>shim</i> en GRUB van Ubuntu (ondertekend door Microsoft en Canonical); de kernel van KlankOS is ondertekend met een eigen sleutel. De eerste keer kent de pc die sleutel niet: er komt uitleg en daarna een blauw scherm. Kies <i>Enroll key from disk</i> &rarr; <i>KLANKOS</i> &rarr; <i>klankos.cer</i> &rarr; <i>Continue</i> &rarr; <i>Yes</i> &rarr; <i>Reboot</i>. Of zet Secure Boot uit in het BIOS/UEFI-menu.</div>
+<h3>Bediening en instellingen</h3>
+<p>Alles werkt als op de Pi, met de extra toetsen van <a href="#pc">hoofdstuk 7</a> (behalve het QR-venster: daar is geen tweede venster). <kbd>Ctrl</kbd>+<kbd>Q</kbd> bewaart alles op de stick en zet de computer uit; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd> start opnieuw. In <code>klankos.txt</code> op de stick staan het toetsenbord (<code>us</code>, <code>uk</code>, <code>de</code>, <code>fr</code>, <code>be</code>, <code>es</code>, <code>it</code>, ...), de lettergrootte, het volume, de luidsprekers en de camera. <code>klanken/start.kc</code> speelt meteen na het starten. <kbd>F11</kbd> kopieert de hele stick, met je eigen klanken, naar een andere stick.</p>
+<h3 id="samen">E&eacute;n stick voor de pc en de Pi</h3>
+<p><code>klankos-pc-pi.img</code> is alles op &eacute;&eacute;n stick. Hij start op allebei: steek hem in een pc of laptop (32 of 64 bit) en hij start zoals de KlankOS-stick; steek hem in een Raspberry Pi&nbsp;400 (zonder SD-kaart) en de Pi start KlankOS ervan. Ze delen de voorbeelden en je eigen klanken in <code>klanken/</code>: wat je op de pc bewaart, speelt ook op de Pi, en andersom. Het kan omdat allebei van een FAT-partitie starten: de Pi zoekt bovenin <code>config.txt</code>, <code>start4.elf</code> en <code>kernel7l.img</code>, de pc start GRUB.</p>
+<p>En wil je een computer niet opnieuw opstarten, dan start je KlankOS als programma rechtstreeks van dezelfde stick: in de map <code>programma/</code> staan <code>windows-64bit\klankos.exe</code>, <code>windows-32bit\klankos.exe</code>, en voor Linux <code>linux-x86_64</code>, <code>linux-x86-32bit</code>, <code>linux-arm64</code> en <code>linux-arm-32bit</code> (Raspberry Pi OS). Ook die gebruiken de <code>klanken/</code> en de voorbeelden van de stick zelf. E&eacute;n stick dus voor de Pi&nbsp;400, voor een pc die ervan opstart, en voor Windows en Linux als gewoon programma.</p>
+<table>
+  <tr><th>Waar</th><th>Hoe</th></tr>
+  <tr><td>Raspberry Pi 400</td><td>stick erin (zonder SD-kaart), aanzetten</td></tr>
+  <tr><td>Pc of laptop, 32 of 64 bit</td><td>opstarten van de stick (BIOS of UEFI)</td></tr>
+  <tr><td>Windows (32 of 64 bit)</td><td><code>programma\windows-64bit\klankos.exe</code> dubbelklikken</td></tr>
+  <tr><td>Linux, Raspberry Pi OS</td><td><code>programma/linux-.../klankos</code> starten</td></tr>
+</table>
+<p>Zelf maken: <code>./maak-programmas.sh</code> (bouwt de programma's met de compilers die er zijn) en dan <code>./maak-samen.sh</code>.</p>
+<h3>Zelf maken</h3>
+<pre>sudo dpkg --add-architecture i386 &amp;&amp; sudo apt update
+sudo apt install git cmake ninja-build gcc g++ gcc-multilib g++-multilib flex bison bc \
+  libelf-dev libssl-dev cpio mtools python3 kbd console-data grub-pc-bin \
+  grub-efi-amd64-bin grub-efi-ia32-bin grub-common pkg-config \
+  libasound2-dev libasound2-dev:i386 linux-libc-dev:i386
+./maak-pc-stick.sh           <span class="c"># maakt build/klankos-pc.img</span>
+./maak-samen.sh              <span class="c"># en build/klankos-pc-pi.img (pc en Pi)</span></pre>
+<p>De eerste keer worden Linux (6.12, de langlopende versie) en SDL3 gedownload en twee kernels gebouwd (64 en 32 bit); dat duurt een half uur tot een paar uur.</p>
+<h3>Hoe het werkt</h3>
+<p>GRUB kijkt welke processor er is en start een kleine eigen Linux-kernel van 64 of 32 bit, met alles wat KlankOS nodig heeft (USB, geluid, camera, MIDI, FAT) en verder niets. Samen met het KlankOS-programma (hetzelfde als in hoofdstuk 7, voor de console gebouwd) past het in een RAM-schijf die helemaal in het geheugen draait. Een klein eigen startprogramma (<code>pcstick/init.c</code>) zoekt de stick, zet het geluid aan en start KlankOS, en start het opnieuw als het ooit stopt. KlankOS tekent zijn scherm rechtstreeks in het beeldgeheugen van de firmware.</p>
+
+<h2 id="cpp"><span class="nr">9</span>Eigen C++ klanken</h2>
+<p>Open <code>mijn-klanken/mijn_klanken.cpp</code>. Elke functie die je met <code>KLANK</code> maakt, wordt een woord in de live taal:</p>
+<pre><span class="k">#include</span> "klank.h"
+
+<span class="c">// KLANK(naam, aantal argumenten, uitleg voor F1)</span>
+<span class="f">KLANK</span>(bel, <span class="n">1</span>, "metalen bel (hz)")
+{
+    <span class="c">// a[0] = eerste argument,  s[0..15] = eigen geheugen per aanroep</span>
+    s[<span class="n">0</span>] += a[<span class="n">0</span>] / SR;            <span class="k">if</span> (s[<span class="n">0</span>] >= <span class="n">1</span>) s[<span class="n">0</span>] -= <span class="n">1</span>;
+    s[<span class="n">1</span>] += a[<span class="n">0</span>] * <span class="n">2.76</span> / SR;     <span class="k">if</span> (s[<span class="n">1</span>] >= <span class="n">1</span>) s[<span class="n">1</span>] -= <span class="n">1</span>;
+    <span class="k">return</span> <span class="n">0.6</span> * <span class="f">sin</span>(<span class="n">2</span> * M_PI * s[<span class="n">0</span>]) + <span class="n">0.4</span> * <span class="f">sin</span>(<span class="n">2</span> * M_PI * s[<span class="n">1</span>]);
+}</pre>
+<p>Bouw opnieuw met <code>./bouw.sh</code>, zet <code>kernel7l.img</code> op de kaart en speel live met <code>out = 0.3 * bel(440);</code>. In het bestand staan al drie werkende voorbeelden: <code>bel</code>, <code>supersaw</code> en <code>chaos</code>. Met <code>KLANK_MIN(naam, min, max, uitleg)</code> maak je optionele argumenten. Echte C++ is veel sneller dan de live taal: zet zware rekenwerk dus hierin.</p>
+
+<h2 id="camera"><span class="nr">10</span>Camera en stereo</h2>
+<p>KlankOS heeft een eigen USB Video Class-driver. Hij kiest zelf een klein beeldformaat (rond 320&times;240 per oog, ongeveer 10 beelden per seconde) en maakt daar waarden van voor de taal:</p>
+<table>
+  <tr><th>Naam</th><th>Betekenis</th></tr>
+  <tr><td><code>cam</code>, <code>camL</code>, <code>camR</code></td><td>helderheid (0..1), gemiddeld / linker / rechter beeld</td></tr>
+  <tr><td><code>motion</code>, <code>motionX</code>, <code>motionY</code></td><td>hoeveelheid beweging en waar die is</td></tr>
+  <tr><td><code>depth</code></td><td>stereo: hoe dichtbij iets is, uit het verschil tussen linker en rechter beeld</td></tr>
+  <tr><td><code>cam(x, y)</code>, <code>camr(x, y)</code></td><td>helderheid op een plek in het beeld; met <code>phasor()</code> speel je een beeldregel af als golfvorm</td></tr>
+</table>
+<h3>Welke camera's</h3>
+<ul>
+  <li><b>Stereocamera's met twee lenzen</b> die één beeld met links en rechts naast elkaar sturen (bijvoorbeeld 2560&times;720 of 640&times;240): worden herkend aan de brede beeldverhouding.</li>
+  <li><b>Twee losse webcams</b>: de eerste is links, de tweede rechts.</li>
+  <li>Ongecomprimeerd (YUYV, grijs) en MJPEG. MJPEG wordt snel verwerkt door alleen de gemiddelde helderheid van elk 8&times;8-blok te decoderen.</li>
+</ul>
+<p>Welke camera's werken: elke camera met USB Video Class, dus de meeste webcams, en ook stereo-, infrarood- en dieptecamera's. KlankOS leest de beeldformaten YUYV (en YVYU), UYVY, NV12 / NV21 / I420 / YV12, grijs (Y800, GREY, Y8, en 16 bit Y16) en MJPEG (ook als "frame-based" formaat), over isochrone eindpunten &mdash; ook <i>high-bandwidth</i>, met 2 of 3 pakketten tot 3&times;1024 bytes per microframe &mdash; of bulk. Alleen camera's die uitsluitend H.264 sturen, werken niet.</p>
+<p>Een Raspberry Pi-camera (met de platte kabel) kan niet op de Pi&nbsp;400: die heeft geen camera-aansluiting. Op een Pi&nbsp;4 Model B met de gewone KlankOS (bare metal) werkt hij ook niet, omdat daar geen stuurprogramma voor de camera-aansluiting is; neem daar een USB-webcam. Onder Raspberry Pi OS werkt een Pi-camera wel met het KlankOS-programma: start het met <code>libcamerify ./klankos</code> (pakket <code>libcamera-tools</code>).</p>
+<div class="warn"><b>Let op.</b> High-bandwidth-camera's zijn op de Pi pas mogelijk met de nieuwe aanpassing van het USB-stuurprogramma (xHCI) en zijn nog niet met elke camera getest; kiest KlankOS geen werkend formaat, dan staat dat rechtsboven. Druk op <kbd>F9</kbd> om te zien wat de camera aanbiedt en wat er gekozen is. Rechtsboven in het scherm staat de status en het aantal beelden per seconde.</div>
+
+<h2 id="problemen"><span class="nr">11</span>Problemen oplossen</h2>
+<h3>Geen beeld, of het regenboogscherm blijft staan</h3>
+<p>Het kleurige regenboogscherm komt van de firmware; daarna neemt KlankOS het scherm over. Blijft de regenboog staan, kijk dan naar het lampje van de Pi&nbsp;400 (rechtsboven op het toetsenbord):</p>
+<table>
+  <tr><th>Lampje</th><th>Betekenis</th><th>Wat te doen</th></tr>
+  <tr><td>knippert niet</td><td>KlankOS is niet gestart</td><td>Controleer of <code>kernel7l.img</code>, <code>armstub7-rpi4.bin</code>, <code>start4.elf</code>, <code>fixup4.dat</code>, <code>bcm2711-rpi-400.dtb</code> en <code>config.txt</code> in de hoofdmap van een FAT32-kaart staan. Zet het image opnieuw op de kaart.</td></tr>
+  <tr><td>1 keer, dan 2 keer, daarna het scherm</td><td>normaal opstarten</td><td>&nbsp;</td></tr>
+  <tr><td>steeds 2 keer</td><td>de firmware geeft geen beeldscherm</td><td>Ander scherm of kabel proberen; in <code>cmdline.txt</code> <code>width=1280 height=720</code> weghalen.</td></tr>
+  <tr><td>steeds 3 keer</td><td>seriële poort of logboek start niet</td><td>Meld het; <code>logdev=</code> uit <code>cmdline.txt</code> halen.</td></tr>
+  <tr><td>steeds 4 keer</td><td>interrupts of timer starten niet</td><td>Meld het (firmware te oud of te nieuw?).</td></tr>
+</table>
+<p>Het scherm met de editor hoort op HDMI&nbsp;0 (naast de voeding); HDMI&nbsp;1 toont de <a href="#qr">QR-code</a> van de code. Beide poorten staan altijd aan (<code>hdmi_force_hotplug:0=1</code> en <code>hdmi_force_hotplug:1=1</code> in <code>config.txt</code>), ook als het tweede scherm pas later wordt aangesloten; in een oudere versie bleef HDMI&nbsp;1 dan uit en kwam er geen QR-code. Zie je op je enige scherm de QR-code in plaats van de editor, druk dan <kbd>Ctrl</kbd>+<kbd>W</kbd> (dat staat ook onder de QR-code). Zit je enige scherm op HDMI&nbsp;1, zet het dan op HDMI&nbsp;0, of zet <code>scherm2=spiegel</code> in <code>cmdline.txt</code>. Twee schermen verkeerd om: <kbd>Ctrl</kbd>+<kbd>W</kbd>, of <code>scherm2=om</code>.</p>
+<h3>Het systeem stopt (rood vak op het scherm)</h3>
+<p>Stopt KlankOS door een interne fout, dan verschijnt er een rood vak met de laatste systeemberichten. Maak er een foto van: daar staat in waar het misging. Zet de Pi daarna uit en weer aan; wat je met <kbd>F5</kbd> speelde staat in <code>klanken/laatste.kc</code>. In een oudere versie stond hier <i>xhciendpoint.cpp(342): assertion failed: (uintptr) pBuffer &gt; MEM_KERNEL_END</i>: het hart van KlankOS (ruim 160&nbsp;KB) stond op de stack van de Pi, die maar 128&nbsp;KB groot is. De stack liep daardoor over de rand, en zodra het USB-stuurprogramma iets naar het toetsenbord of de camera stuurde (bijvoorbeeld het lampje van Caps Lock), stopte alles. Het staat nu in het vrije geheugen. Ook heel diep geneste code (Sonic Pi met veel <code>in_thread</code>/<code>with_fx</code>/<code>times</code> in elkaar, of heel veel haakjes) kan de stack niet meer laten overlopen: de omzetter en de compiler melden dan <i>te diep genest</i>. Bij installeren (<kbd>F11</kbd>) staat onderaan ook steeds een gele regel <i>Bezig: ...</i> met de stap die op dat moment gebeurt (partitietabel lezen, de SD-kaart starten, USB-sticks zoeken, kopi&euml;ren); blijft het daar hangen, dan is dat de stap.</p>
+<h3>Geen geluid</h3>
+<ul>
+  <li>Het geluid gaat alleen via HDMI&nbsp;0 (naast de USB-C-voeding). Staat het scherm niet stil of op een andere ingang?</li>
+  <li>Melding "HDMI-geluid start niet": het scherm meldt geen geluid. <code>hdmi_drive=2</code> staat al in <code>config.txt</code>; probeer een ander scherm of een HDMI-audio-extractor.</li>
+  <li>Volume: <kbd>F7</kbd>/<kbd>F8</kbd>, het niveau staat rechts.</li>
+</ul>
+<h3>"te zwaar"</h3>
+<p>De Pi 400 heeft per sample zo'n 37&nbsp;000 klokslagen van één kern. Een eenvoudige toon kost er een paar honderd; het zwaarste voorbeeld (een orgel van 32 sinussen) ongeveer een derde tot de helft van de rekentijd. Wordt het te veel, dan stopt KlankOS het programma met een melding in plaats van te haperen. Minder oscillatoren, minder herhalingen in lussen, of een eigen C++-functie helpt.</p>
+<p>In een oudere versie stopte het installeren (rood vak) bij "de partitietabel van de USB-stick lezen": het USB-stuurprogramma van de Pi&nbsp;4/400 weigert buffers die in het geheugen van de kernel zelf liggen. De buffers komen nu uit het vrije geheugen.</p>
+<h3>Het toetsenbord doet niets</h3>
+<p>Rechtsonder in de statusregel, naast de bestandsnaam, staat <code>tb 2 toets 14 |</code>: het aantal gevonden toetsenborden (het ingebouwde van de Pi&nbsp;400 telt mee), het aantal ontvangen toetsen, en een streepje dat steeds draait. Daarnaast knippert het lampje van de Pi&nbsp;400 rustig, twee keer per seconde.</p>
+<ul>
+  <li><b>Het streepje draait, maar het aantal toetsen loopt niet op:</b> de toetsen komen niet aan. Probeer een andere USB-poort of het ingebouwde toetsenbord.</li>
+  <li><b>Er staat een rood <i>geen toetsenbord</i>:</b> USB heeft geen toetsenbord gevonden. Kijk met de muis of later met <kbd>F9</kbd> wat USB wel vond.</li>
+  <li><b>Het streepje staat stil en het lampje knippert niet meer:</b> het systeem zelf staat stil. Maak een foto en meld het.</li>
+</ul>
+<p>In een oudere versie werkte het toetsenbord niet als KlankOS van een USB-stick startte: het zoeken naar de stick gebruikte het bericht "nieuwe USB-apparaten" al op. Dat is opgelost; ook werken nu alle aangesloten toetsenborden tegelijk.</p>
+<h3>Toetsenbord typt verkeerde tekens</h3>
+<p>Zet de juiste indeling in <code>cmdline.txt</code>, bijvoorbeeld <code>keymap=UK</code>. De Pi 400 wordt in Nederland met een US-indeling verkocht; daarvoor is <code>US</code> goed.</p>
+<h3>Meer zien</h3>
+<p><kbd>F9</kbd> toont alle systeemberichten (USB-apparaten, camera, SD-kaart). Dezelfde berichten gaan ook naar de seriële poort (GPIO 14/15, 115200 baud).</p>
+
+<h2 id="binnenkant"><span class="nr">12</span>Hoe het van binnen werkt</h2>
+<figure>
+<svg viewBox="0 0 820 360" role="img" aria-label="Opbouw van KlankOS">
+  <style>
+    .b { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+    .a { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.5; }
+    .t { fill: var(--fg); font: 600 14px system-ui, sans-serif; }
+    .s { fill: var(--muted); font: 12px system-ui, sans-serif; }
+    .l { stroke: var(--muted); stroke-width: 1.5; fill: none; marker-end: url(#pijl); }
+  </style>
+  <defs><marker id="pijl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect class="b" x="10" y="20" width="170" height="54" rx="8"/><text class="t" x="24" y="44">Toetsenbord</text><text class="s" x="24" y="62">USB HID</text>
+  <rect class="b" x="10" y="90" width="170" height="54" rx="8"/><text class="t" x="24" y="114">Muis</text><text class="s" x="24" y="132">USB HID</text>
+  <rect class="b" x="10" y="160" width="170" height="72" rx="8"/><text class="t" x="24" y="184">(Stereo)camera</text><text class="s" x="24" y="202">eigen UVC-driver</text><text class="s" x="24" y="218">YUYV / MJPEG</text>
+  <rect class="b" x="240" y="20" width="190" height="72" rx="8"/><text class="t" x="254" y="44">Editor</text><text class="s" x="254" y="62">tekst, hulp, opslaan</text><text class="s" x="254" y="78">SD-kaart (FAT32)</text>
+  <rect class="a" x="490" y="20" width="160" height="72" rx="8"/><text class="t" x="504" y="44">Compiler</text><text class="s" x="504" y="62">C++-subset</text><text class="s" x="504" y="78">naar bytecode</text>
+  <rect class="b" x="240" y="160" width="190" height="72" rx="8"/><text class="t" x="254" y="184">Beeldverwerking</text><text class="s" x="254" y="202">32x24 raster per oog</text><text class="s" x="254" y="218">beweging, diepte</text>
+  <rect class="a" x="490" y="140" width="160" height="112" rx="8"/><text class="t" x="504" y="164">Virtuele machine</text><text class="s" x="504" y="182">48 000x per seconde</text><text class="s" x="504" y="198">oscillatoren, filters</text><text class="s" x="504" y="214">+ jouw echte C++</text><text class="s" x="504" y="230">(mijn_klanken.cpp)</text>
+  <rect class="b" x="700" y="160" width="110" height="72" rx="8"/><text class="t" x="714" y="184">HDMI</text><text class="s" x="714" y="202">24-bit</text><text class="s" x="714" y="218">IEC958</text>
+  <path class="l" d="M180,47 H236"/>
+  <path class="l" d="M430,56 H486"/>
+  <path class="l" d="M570,92 V136"/>
+  <path class="l" d="M180,117 C 330,117 400,130 486,170"/>
+  <path class="l" d="M180,196 H236"/>
+  <path class="l" d="M430,196 H486"/>
+  <path class="l" d="M650,196 H696"/>
+  <rect class="b" x="10" y="282" width="800" height="62" rx="8"/>
+  <text class="t" x="24" y="306">Circle (bare metal C++) + KlankOS-aanpassing</text>
+  <text class="s" x="24" y="326">USB-host (xHCI) met per-pakket isochrone ontvangst, HDMI-geluid in de interrupt, SD-kaart, scherm. Geen Linux.</text>
+</svg>
+<figcaption>Toetsenbord en editor sturen de compiler; camera en muis leveren waarden aan de virtuele machine, die in de geluidsinterrupt het HDMI-geluid berekent.</figcaption>
+</figure>
+<ul>
+  <li><b>Geluid</b>: de HDMI-geluidsdriver vraagt elke 16&nbsp;ms een blok samples op in een interrupt. Daar draait het programma, dus het geluid hapert niet als het scherm wordt bijgewerkt.</li>
+  <li><b>Live wijzigen</b>: een nieuw programma wordt in 50&nbsp;ms ingemengd. Waarden van <code>static</code>-variabelen met dezelfde naam, en fasen van oscillatoren, worden overgenomen; een <code>const float</code> met alleen een getal (zoals de knoppen van de synths) kost tijdens het spelen niets: het getal wordt al bij het compileren ingevuld, net als berekeningen met alleen getallen (<code>0.5 * 2</code>); <code>t</code> en <code>metro()</code> lopen op een gezamenlijke klok.</li>
+  <li><b>Veilig</b>: oneindige lussen, te diepe recursie, delen door nul en te zware programma's geven een melding in plaats van een vastgelopen Pi.</li>
+  <li><b>De aanpassing aan Circle</b> (<code>patches/circle-klankos.patch</code>): een haak waarmee KlankOS zijn eigen USB-driver aanmeldt, en isochrone ontvangst waarbij elk USB-pakket zijn eigen plek, lengte en melding krijgt (nodig voor video) in de xHCI-driver van de Pi 400.</li>
+</ul>
+<div class="note"><b>Getest.</b> De taal, alle 255 voorbeelden en 255 bytebeats, de installer (USB-stick &harr; SD-kaart, met nagebootste apparaten), de editor, de beeldverwerking, de MJPEG-decoder en het USB-videoprotocol hebben eigen tests (<code>test/test.sh</code>). Dezelfde broncode, gebouwd voor de Raspberry Pi A+, is als compleet systeem gestart in de emulator QEMU: opstarten, toetsenbord, muis, SD-kaart, editor, hulp, zoeken in de 255 voorbeelden, opslaan en openen werken. Voor de Pi 400 zelf bestaat (nog) geen emulator: HDMI-geluid, de xHCI-USB-controller, het starten van een USB-stick, de camera en de wifi-chip worden pas op de echte Pi 400 beproefd. De wifi-matrix zelf (de ruimte uit de scans, beweging, de nabootsing, het lezen van de Broadcom-scans, nmcli en iw) heeft een eigen test. Bij problemen met de camera geeft <kbd>F9</kbd> de details.</div>
+
+<footer>
+  KlankOS is gebouwd met <a href="https://github.com/rsta2/circle">Circle</a> van R. Stange (GPLv3); daarom valt <code>kernel7l.img</code> ook onder de GPLv3. De firmwarebestanden zijn van Raspberry Pi Ltd (<code>LICENCE.broadcom</code>).
+</footer>
+
+</main>
+<script>
+document.querySelectorAll('.os').forEach(function (group) {
+  var panes = [];
+  var el = group.nextElementSibling;
+  while (el && el.classList.contains('ospane')) { panes.push(el); el = el.nextElementSibling; }
+  group.querySelectorAll('button').forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      group.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      panes.forEach(function (p, j) { p.hidden = j !== i; });
+    });
+  });
+});
+</script>
+</body>
+</html>
