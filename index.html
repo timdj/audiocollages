@@ -1,367 +1,48 @@
-﻿i<!doctype html>
-<html lang="nl">
+<!doctype html>
+<html lang='nl'>
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-  <title>Offline Audio & MIDI Tools – converters, synths en FX in je browser</title>
-  <meta name="description" content="Een verzameling snelle, offline webtools voor audio en MIDI: Audio→MIDI, Foto→MIDI, Video→MIDI, MP4→WAV, live sampler/sequencer, touchpad FX lab, modulaire web synth en een DSP mega rack met FFT + WAV export." />
-  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="color-scheme" content="light" />
-
-  <link rel="canonical" href="https://audiocollages.com/" />
-  <link rel="alternate" href="https://audiocollages.com/" hreflang="nl" />
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Offline Audio & MIDI Tools – converters, synths en FX" />
-  <meta property="og:description" content="Offline webtools voor audio en MIDI: converters, live sampler/sequencer, touchpad FX, DSP rack en meer." />
-  <meta property="og:url" content="https://audiocollages.com/" />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Offline Audio & MIDI Tools" />
-  <meta name="twitter:description" content="Offline webtools voor audio en MIDI: converters, live sampler/sequencer, touchpad FX, DSP rack en meer." />
-
-  <!-- Minimal, readable, SEO-friendly layout -->
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1'>
+  <title>Offline Audio & MIDI Tools</title>
+  <meta name='description' content='Offline webtools voor audio en MIDI: converters, sequencers, effecten en exports. Alles draait in je browser.'>
   <style>
-    :root{
-      --bg:#fff;
-      --fg:#000;
-      --muted:#333;
-      --line:#e6e6e6;
-      --card:#fafafa;
-      --link:#000;
-      --max:1100px;
-      --r:14px;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background:var(--bg);
-      color:var(--fg);
-      line-height:1.55;
-    }
-    a{color:var(--link); text-decoration: underline; text-underline-offset: 3px;}
-    a:hover{opacity:.75}
-    header{
-      border-bottom:1px solid var(--line);
-      background:#fff;
-    }
-    .wrap{
-      max-width:var(--max);
-      margin:0 auto;
-      padding:22px 16px;
-    }
-    .top{
-      display:flex;
-      gap:16px;
-      align-items:flex-end;
-      justify-content:space-between;
-      flex-wrap:wrap;
-    }
-    h1{
-      font-size:28px;
-      margin:0;
-      letter-spacing:.2px;
-    }
-    .sub{
-      margin:8px 0 0;
-      color:var(--muted);
-      max-width:80ch;
-    }
-    nav{
-      margin-top:14px;
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      align-items:center;
-    }
-    .pill{
-      display:inline-block;
-      border:1px solid var(--line);
-      border-radius:999px;
-      padding:6px 10px;
-      background:var(--card);
-      font-size:13px;
-      color:#111;
-    }
-    main{padding:18px 0 6px}
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap:12px;
-    }
-    .card{
-      grid-column: span 12;
-      border:1px solid var(--line);
-      border-radius:var(--r);
-      padding:14px;
-      background:var(--card);
-    }
-    @media (min-width: 880px){
-      .card.half{grid-column:span 6;}
-      .card.third{grid-column:span 4;}
-    }
-    h2{
-      font-size:16px;
-      margin:0 0 8px;
-    }
-    p{margin:0 0 10px}
-    .meta{
-      font-size:13px;
-      color:var(--muted);
-    }
-    .actions{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:10px;
-      align-items:center;
-    }
-    .btn{
-      display:inline-block;
-      border:1px solid #000;
-      border-radius:12px;
-      padding:10px 12px;
-      background:#fff;
-      color:#000;
-      text-decoration:none;
-      font-weight:700;
-    }
-    .btn:hover{opacity:.75}
-    footer{
-      border-top:1px solid var(--line);
-      margin-top:18px;
-      padding:18px 0 30px;
-      color:var(--muted);
-      font-size:13px;
-    }
-    .kbd{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size:12px;
-      background:#fff;
-      border:1px solid var(--line);
-      border-radius:10px;
-      padding:2px 8px;
-    }
+    :root{color-scheme:light}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.55;background:#fff;color:#000}
+    a{color:#000;text-decoration:underline;text-underline-offset:3px}
+    header,main{max-width:1000px;margin:0 auto;padding:18px 14px}
+    header{border-bottom:1px solid #e6e6e6}
+    h1{margin:0;font-size:26px}
+    p{margin:10px 0 0;color:#333}
+    ul{margin:14px 0 0;padding-left:18px}
+    li{margin:10px 0}
+    .hint{font-size:13px;color:#333;margin-top:14px}
   </style>
-
-  <!-- Structured data: Website + ItemList -->
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"WebSite",
-    "name":"Offline Audio & MIDI Tools",
-    "url":"https://audiocollages.com/",
-    "inLanguage":"nl",
-    "description":"Offline webtools voor audio en MIDI: converters, live sampler/sequencer, touchpad FX, DSP rack en meer.",
-    "publisher":{"@type":"Organization","name":"Offline Audio & MIDI Tools"}
-  }
-  </script>
-
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"ItemList",
-    "name":"Tools",
-    "itemListOrder":"https://schema.org/ItemListOrderAscending",
-    "numberOfItems":10,
-    "itemListElement":[
-      {"@type":"ListItem","position":1,"name":"Audio → MIDI (monofonisch) – offline","url":"https://audiocollages.com/audio_naar_midi.html"},
-      {"@type":"ListItem","position":2,"name":"Foto → MIDI (8 sporen)","url":"https://audiocollages.com/foto_naar_midi_8_sporen_FORMAT0_compat_FIXEDmid.html"},
-      {"@type":"ListItem","position":3,"name":"Video → MIDI (3 tonen)","url":"https://audiocollages.com/video_midi_3_tone.html"},
-      {"@type":"ListItem","position":4,"name":"MP4 → WAV (zonder FFmpeg)","url":"https://audiocollages.com/mp4-naar-wav-zonder-ffmpeg.html"},
-      {"@type":"ListItem","position":5,"name":"DSP Mega Rack – Alles-in-één","url":"https://audiocollages.com/dsp-mega-rack_all-in-one_auto-start_fft_export.html"},
-      {"@type":"ListItem","position":6,"name":"Live Sampler Sequencer","url":"https://audiocollages.com/live_sampler.html"},
-      {"@type":"ListItem","position":7,"name":"Touchpad Audio FX Lab","url":"https://audiocollages.com/touchpad_audio_fx_lab_sample_distortion_halved.html"},
-      {"@type":"ListItem","position":8,"name":"Modulaire Web Synth (JS + GLSL)","url":"https://audiocollages.com/touchpad_effects.html"},
-      {"@type":"ListItem","position":9,"name":"Sequencer / Doomscroll Splinter","url":"https://audiocollages.com/doomscroll_splinter.html"}
-      {"@type":"ListItem","position":10,"name":"Double random photo video","url":"https://audiocollages.com/glitch_contro_image_audio.html"}
-    ]
-  }
-  </script>
 </head>
-
 <body>
-<header>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1>Offline Audio & MIDI Tools</h1>
-        <p class="sub">
-          Snelle, browser-based tools die lokaal draaien (waar mogelijk): converters, synths, effecten en exports.
-          Geen franje — wel handig.
-        </p>
-      </div>
-      <div class="meta">
-        <div><span class="pill">Witte achtergrond</span> <span class="pill">Zwarte tekst</span> <span class="pill">SEO + structured data</span></div>
-      </div>
-    </div>
-
-    <nav aria-label="Snelle links">
-      <a class="pill" href="#converters">Converters</a>
-      <a class="pill" href="#live">Live & sequencing</a>
-      <a class="pill" href="#fx">FX & DSP</a>
-      <a class="pill" href="#synth">Synth</a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <section aria-labelledby="converters">
-    <h2 id="converters">Converters</h2>
-    <div class="grid">
-
-      <article class="card half">
-        <h2>Audio → MIDI (monofonisch)</h2>
-        <p class="meta">
-          Upload WAV/MP3/OGG en zet een <strong>melodielijn</strong> om naar MIDI. Werkt het best met één stem (monofonisch) en kan quantizen op BPM/raster.
-        </p>
-        <div class="actions">
-          <a class="btn" href="audio_naar_midi.html">Open tool</a>
-          <span class="pill">offline / in-browser</span>
-        </div>
-      </article>
-
-      <article class="card half">
-        <h2>Foto → MIDI (8 sporen)</h2>
-        <p class="meta">
-          Scan een afbeelding: lange richting = tijd, korte kant = 8 sporen. Handig voor “beeld naar pattern” en export als MIDI (Format 0 compatibel).
-        </p>
-        <div class="actions">
-          <a class="btn" href="foto_naar_midi_8_sporen_FORMAT0_compat_FIXEDmid.html">Open tool</a>
-          <span class="pill">beeld → muziek</span>
-        </div>
-      </article>
-
-      <article class="card half">
-        <h2>Video → MIDI (3 tonen)</h2>
-        <p class="meta">
-          Elk frame levert 3 noten: <strong>donker → laag</strong>, <strong>grijs → midden</strong>, <strong>licht → hoog</strong>. Instelbare FPS, frame size en drempels.
-        </p>
-        <div class="actions">
-          <a class="btn" href="video_midi_3_tone.html">Open tool</a>
-          <span class="pill">frame-based</span>
-        </div>
-      </article>
-
-      <article class="card half">
-        <h2>MP4 → WAV (zonder FFmpeg)</h2>
-        <p class="meta">
-          Extraheer audio uit MP4 (als je browser de codec kan decoderen) en exporteer naar WAV (PCM 16-bit) via Web Audio API.
-        </p>
-        <div class="actions">
-          <a class="btn" href="mp4-naar-wav-zonder-ffmpeg.html">Open tool</a>
-          <span class="pill">WAV export</span>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <section aria-labelledby="live" style="margin-top:18px;">
-    <h2 id="live">Live & sequencing</h2>
-    <div class="grid">
-
-      <article class="card half">
-        <h2>Live Sampler Sequencer</h2>
-        <p class="meta">
-          Laad een sample, speel/sequencen live, en exporteer naar <strong>WAV</strong>. Bevat ook <strong>video export</strong> met FFT-pixels (MP4/WebM afhankelijk van browser).
-        </p>
-        <div class="actions">
-          <a class="btn" href="live_sampler.html">Open tool</a>
-          <span class="pill">WAV + video export</span>
-        </div>
-      </article>
-
-      <article class="card half">
-        <h2>Sequencer / Doomscroll Splinter</h2>
-        <p class="meta">
-          Een uitgebreide sequencer-workbench: <strong>MIDI laden</strong>, sample kiezen en toepassen op MIDI, <strong>Save/Load JSON</strong>, <strong>Export WAV</strong> en <strong>LIVE VIDEO</strong> met zwart-wit frequentiebeeld + audio. Inclusief master FX chain.
-        </p>
-        <div class="actions">
-          <a class="btn" href="doomscroll_splinter.html">Open tool</a>
-          <span class="pill">MIDI + audio workflow</span>
-        </div>
-      </article>
-
-<article class="card half">
-  <h2>Double Random Photo → Video</h2>
-  <p class="meta">
-    Combineer twee willekeurige afbeeldingen en genereer een glitch-achtige video
-    met audio-interactie. Experimentele tool voor audiovisuele collages.
-  </p>
-  <div class="actions">
-    <a class="btn" href="glitch_contro_image_audio.html">Open tool</a>
-    <span class="pill">image + video</span>
-  </div>
-</article>
-    </div>
-  </section>
-
-  <section aria-labelledby="fx" style="margin-top:18px;">
-    <h2 id="fx">FX & DSP</h2>
-    <div class="grid">
-
-      <article class="card third">
-        <h2>DSP Mega Rack</h2>
-        <p class="meta">
-          Alles-in-één rack: load audio, loop, effecten, realtime <span class="kbd">FFT</span> en <strong>offline WAV export (render)</strong>.
-        </p>
-        <div class="actions">
-          <a class="btn" href="dsp-mega-rack_all-in-one_auto-start_fft_export.html">Open tool</a>
-        </div>
-      </article>
-
-      <article class="card third">
-        <h2>Touchpad Audio FX Lab</h2>
-        <p class="meta">
-          Upload audio → bestuur twee parameters tegelijk met een XY-touchpad → (optioneel) <strong>live WAV export</strong>. Met o.a. filter/EQ en utility controls.
-        </p>
-        <div class="actions">
-          <a class="btn" href="touchpad_audio_fx_lab_sample_distortion_halved.html">Open tool</a>
-        </div>
-      </article>
-
-      <article class="card third">
-        <h2>Touchpad Effects</h2>
-        <p class="meta">
-          Een synth/FX playground met modulair gevoel. Handig als experimenteerlab voor realtime parameters en klankvorming.
-        </p>
-        <div class="actions">
-          <a class="btn" href="touchpad_effects.html">Open tool</a>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <section aria-labelledby="synth" style="margin-top:18px;">
-    <h2 id="synth">Synth</h2>
-    <div class="grid">
-      <article class="card">
-        <h2>Modulaire Web Synth (JS + GLSL)</h2>
-        <p class="meta">
-          Browser-synth met modules, UI-controls en visuele laag (GLSL/canvas). Gericht op experimenteren met klank, modulatie en performance.
-        </p>
-        <div class="actions">
-          <a class="btn" href="touchpad_effects.html">Open synth</a>
-          <span class="pill">JS + GLSL</span>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <footer>
-    <div>
-      <strong>SEO-notes:</strong> deze index bevat canonical + OG + JSON-LD (WebSite + ItemList) en semantische secties.
-      Voeg eventueel een <span class="kbd">sitemap.xml</span> toe en zet elke toolpagina ook een eigen <span class="kbd">&lt;meta name="description"&gt;</span> voor maximale vindbaarheid.
-    </div>
-  </footer>
-</main>
+  <header>
+    <h1>Offline Audio & MIDI Tools</h1>
+    <p>Converters, live tools, FX en DSP — ontworpen om lokaal in je browser te draaien (waar mogelijk).</p>
+  </header>
+  <main>
+    <ul>
+      <li><a href='audio_naar_midi.html'>Audio → MIDI (monofonisch)</a></li>
+      <li><a href='foto_naar_midi_8_sporen_FORMAT0_compat_FIXEDmid.html'>Foto → MIDI (8 sporen)</a></li>
+      <li><a href='video_midi_3_tone.html'>Video → MIDI (3 tonen)</a></li>
+      <li><a href='mp4-naar-wav-zonder-ffmpeg.html'>MP4 → WAV (zonder FFmpeg)</a></li>
+      <li><a href='dsp-mega-rack_all-in-one_auto-start_fft_export.html'>DSP Mega Rack (FFT + WAV export)</a></li>
+      <li><a href='live_sampler.html'>Live Sampler Sequencer (WAV/video export)</a></li>
+      <li><a href='touchpad_audio_fx_lab_sample_distortion_halved.html'>Touchpad Audio FX Lab (XY control + export)</a></li>
+      <li><a href='touchpad_effects.html'>Touchpad Effects / Web synth playground</a></li>
+      <li><a href='doomscroll_splinter.html'>Sequencer / Doomscroll Splinter</a></li>
+      <li><a href='glitch_contro_image_audio.html'>Double algorithmic random photo video</a></li>
+      <li><a href='audio-light-timeline.html'>Torch</a></li>
+      <li><a href='motion-audio.html'>motion</a></li>
+      <li><a href='tekst-toon.html'>tekst-toon</a></li>
+      <li><a href='sam.html'>sam</a></li>
+      <li><a href='speechcode.html'>speech coding</a></li>
+      <li><a href='loop-point.html'>loop point</a></li>
+     </ul>
+    <p class='hint'>Tip: vervang in elke pagina de canonical URL (nu voorbeeld) door je echte domein voor maximale SEO.</p>
+  </main>
 </body>
 </html>
